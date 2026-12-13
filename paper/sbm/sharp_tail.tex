@@ -1,277 +1,274 @@
 \section{A sharp Bernoulli likelihood transfer}\label{sec:sharp}
 
-We give the probability step explicitly to distinguish a risk factor from
-an exponential-rate factor. Sharp Chernoff comparisons in community
-detection are also developed by \citet{zhouli}.
-The argument below allows a perturbation measurable from independent
-training data.
+We first establish a sharp Chernoff bound for a Bernoulli contrast
+and then allow its coefficients to depend on independent training
+data. The issue is to preserve the factor $(np)^{-1/2}$ in the
+testing error. For related sharp bounds in community detection,
+see \citet{zhouli}.
 
-\begin{lemma}[Bounded tilted error preserves the sharp prefactor]
+\begin{lemma}[Stability of the sharp prefactor under perturbations]
 \label{lem:sharp}
-Let $X_j$ be independent Bernoulli variables with probabilities $p_j$.
-Let $T$ be an affine function of $(X_j)_j$, with linear coefficients
-$w_j$, and put $\psi(\alpha)=\log\E e^{-\alpha T}$.
-Suppose $\abs{w_j}\le C$, the minimizer $\alpha^*$ satisfies
-$c\le \alpha^*\le1-c$ for a fixed $c>0$, and under the probability
-measure $\mathbb{Q}$ proportional to $e^{-\alpha^*T}$,
-\begin{equation}\label{eq:sharp-premises}
- \E_{\mathbb{Q}} T=0,\quad c{np}\le\operatorname{Var}_{\mathbb{Q}}(T)\le C{np},
- \quad\sum_jr_j\le C{np},
-\end{equation}
-where $r_j=\mathbb{Q}(X_j=1)$. Define
+Let $X_j$ be independent Bernoulli variables with probabilities $p_j$,
+and let $T$ be an affine function of $X$ with coefficients $w_j$
+satisfying $|w_j|\le C$. Write $\psi(\alpha)=\log\E e^{-\alpha T}$
+and suppose its minimizer satisfies $c\le\alpha^*\le1-c$ for some
+$c>0$. Define the tilted law $\mathbb Q$ and its success probabilities by
 \[
- I=-\psi(\alpha^*)+\frac12\log(np).
+ \frac{\mathrm d\mathbb Q}{\mathrm d\PP}
+ =e^{-\alpha^*T-\psi(\alpha^*)},
+ \qquad r_j=\mathbb Q(X_j=1).
 \]
-Within this lemma, $I$ is the exact transform-based exponent of $T$.
-The added logarithm incorporates the square-root prefactor; hence
-$I-\tfrac12\log(np)$ is the negative log transform at the optimizing
-tilt. Its comparison with the full-size $I_{k\ell}$ of
-Section~\ref{sec:oracle-scale} is made in the application below.
-For every fixed $L<\infty$ and all sufficiently large ${np}$, uniformly over
-$|x|\le L$,
+Assume that
+\begin{equation}\label{eq:sharp-premises}
+ \E_{\mathbb Q}T=0,\qquad
+ cnp\le\operatorname{Var}_{\mathbb Q}(T)\le Cnp,\qquad
+ \sum_j r_j\le Cnp.
+\end{equation}
+For this lemma put $I=-\psi(\alpha^*)+\tfrac12\log(np)$.
+For every fixed $L<\infty$ and all sufficiently large $np$, uniformly
+over $|x|\le L$,
 \begin{equation}\label{eq:sharp-oracle}
  e^{-I}\lesssim\PP(T<x)
  \le\PP(T\le x)\lesssim e^{-I}.
 \end{equation}
-The implicit constants may depend on $L$ and the fixed constants in
-the oracle hypotheses, but not on $n$ or on $x$ within this interval.
+The constants depend only on $L$ and the bounds above.
 
-Let $\mathcal W$ be training data independent of $(X_j)_j$ and let
+Let $\mathcal W$ be training data independent of $X$. Consider
 \[
- \widehat T=T+\varepsilon_0+\sum_j\varepsilon_jX_j
+ \widehat T=T+\varepsilon_0+\sum_j\varepsilon_jX_j,
 \]
-have coefficients measurable with respect to $\mathcal W$. On a measurable
-training event suppose
+where $\varepsilon_0$ and the $\varepsilon_j$ are measurable with
+respect to $\mathcal W$. Suppose that on a training event,
 \begin{equation}\label{eq:tilt-error}
  \max_j|\varepsilon_j|\le R,\qquad
  \left|\varepsilon_0+\sum_jr_j\varepsilon_j\right|\le B_1,\qquad
  \sum_jr_j\varepsilon_j^2\le B_2.
 \end{equation}
-For fixed $R,B_2$ and every real $x$,
+Then, on this event, for fixed $R,B_2$ and every real $x$,
 \begin{equation}\label{eq:sharp-transfer}
  \PP(\widehat T\le x\mid\mathcal W)
  \lesssim\exp\{\alpha^*x+B_1+e^R B_2/2\}\,e^{-I}.
 \end{equation}
-The implicit factor may depend on the fixed oracle bounds and on
-$R,B_2$, but is uniform in $x,B_1,n$ and over the training event.
-In particular $B_1$ can
-be a nonnegative training-measurable random bound, provided its indicated
-exponential moment is integrated when removing the conditioning.
+The implicit constant depends only on $R,B_2$ and the oracle bounds.
+In particular, $B_1$ may depend on the training data, in which case
+the unconditional bound involves the expectation of $e^{B_1}$ on
+the training event.
 \end{lemma}
 
 \begin{proof}
-Under $\mathbb{Q}$, the coordinates remain independent Bernoulli variables,
+Under $\mathbb Q$ the coordinates remain independent, with
 \[
  r_j=\frac{p_je^{-\alpha^*w_j}}{1-p_j+p_je^{-\alpha^*w_j}}.
 \]
-The sum of their centered weighted third absolute moments is at most
-$C\sum_jr_j=O({np})$. Berry--Esseen and
-\eqref{eq:sharp-premises} therefore show that every interval of length one
-has $\mathbb{Q}$ probability at most $C/\sqrt{np}$, uniformly in
-its location. The exact change of measure is
+Write $\sigma^2=\operatorname{Var}_{\mathbb Q}(T)$. Since
+$\sum_j\E_{\mathbb Q}|w_j(X_j-r_j)|^3\le C\sum_jr_j\le Cnp$,
+Berry--Esseen and \eqref{eq:sharp-premises} give
 \[
- \frac{\mathrm{d}\PP}{\mathrm{d}\mathbb{Q}}
- =\exp\{\psi(\alpha^*)+\alpha^*T\}
- =\sqrt{np}\,e^{-I+\alpha^*T}.
+ \sup_y\big|\mathbb Q(T\le y)-\Phi(y/\sigma)\big|
+ \le C_{\mathrm{BE}}/\sqrt{np},
 \]
-Partitioning $(-\infty,x]$ into unit intervals cancels the
-$\sqrt{np}$ factor against the interval-probability bound and gives
-the upper bound in \eqref{eq:sharp-oracle}.
+where $\Phi$ is the standard normal distribution function. The same
+bound holds for $\mathbb Q(T<y)$ by continuity of $\Phi$. Thus any
+interval of length one has probability at most $C/\sqrt{np}$.
+Changing measure and summing over $(x-m-1,x-m]$, $m=0,1,\ldots$, gives
+\[
+ \PP(T\le x)
+ =\sqrt{np}\,e^{-I}\E_{\mathbb Q}[e^{\alpha^*T}\ind{T\le x}]
+ \le Ce^{-I+\alpha^*x}\sum_{m\ge0}e^{-\alpha^*m}.
+\]
+The sum is bounded uniformly since $\alpha^*\ge c$.
 
-For the lower bound choose a fixed interval $(x-L_0,x)$, with $L_0$
-sufficiently large. Its Gaussian probability under a centered normal
-variable of variance in $[c{np},C{np}]$ is at least $cL_0/\sqrt {np}$ for large
-${np}$, uniformly over bounded $x$. Choose $L_0$ so this exceeds twice the
-Berry--Esseen error. The $\mathbb{Q}$ probability is then at least $c'/\sqrt{np}$.
-On this interval $e^{\alpha^*T}$ has a fixed positive lower bound,
-so the same change-of-measure identity gives $c_Le^{-I}$.
-Using strict endpoints also handles arbitrary lattice atoms and tie rules.
+For $|x|\le L$ and fixed $L_0>0$, the Gaussian mass of $(x-L_0,x)$
+is at least $c_1L_0/\sqrt{np}$ for all sufficiently large $np$.
+Here $c_1$ depends only on the variance bounds, since both standardized
+endpoints eventually lie in $[-1,1]$. Choose $c_1L_0>4C_{\mathrm{BE}}$.
+Applying Berry--Esseen at both endpoints gives
+\[
+ \mathbb Q(x-L_0<T<x)
+ \ge \Phi(x/\sigma)-\Phi((x-L_0)/\sigma)
+       -\frac{2C_{\mathrm{BE}}}{\sqrt{np}}
+ \gtrsim (np)^{-1/2}.
+\]
+On this open interval $e^{\alpha^*T}\ge e^{-L-L_0}$. Changing measure
+back proves the strict lower bound in \eqref{eq:sharp-oracle}, including
+when $T$ has an atom at $x$.
 
-For the perturbation, independence of training and the row allows us to
-regard $\varepsilon_0,\varepsilon$ as fixed. The elementary Bernoulli exponential-moment bound
-gives
+Now condition on $\mathcal W$. The perturbation coefficients are fixed
+and $X$ retains its product law. Write
+$\widehat\psi=\log\E[e^{-\alpha^*\widehat T}\mid\mathcal W]$.
+The inequalities $\log(1+u)\le u$ for $u>-1$ and
+$e^v\le1+v+v^2 e^{|v|}/2$ yield
 \begin{align*}
- \log\E e^{-\alpha^*\widehat T}
- &= -I+\tfrac12\log(np)-\alpha^*\varepsilon_0+\log\E_{\mathbb{Q}}e^{-\alpha^*\sum_j\varepsilon_jX_j}\\
- &\le -I+\tfrac12\log(np)-\alpha^*\left(\varepsilon_0+\sum_jr_j\varepsilon_j\right)
+ \widehat\psi-\psi(\alpha^*)
+ &= -\alpha^*\varepsilon_0+
+       \sum_j\log\{1+r_j(e^{-\alpha^*\varepsilon_j}-1)\}\\
+ &\le -\alpha^*\left(\varepsilon_0+\sum_jr_j\varepsilon_j\right)
        +\frac{(\alpha^*)^2e^{\alpha^*R}}2\sum_jr_j\varepsilon_j^2\\
- &\le -I+\tfrac12\log(np)+B_1+e^R B_2/2.
+ &\le B_1+e^R B_2/2.
 \end{align*}
-Now tilt the original law by $e^{-\alpha^*\widehat T}$.
-Write $\widehat r_j=\widehat{\mathbb Q}(X_j=1)$.
-Under this new measure $\widehat{\mathbb{Q}}$ the coordinates remain independent and
-their odds are those under $\mathbb{Q}$ multiplied by $e^{-\alpha^*\varepsilon_j}$.
-Consequently their probabilities and variances are within fixed factors
-of those under $\mathbb{Q}$. Furthermore,
+Tilt the conditional law by $e^{-\alpha^*\widehat T-\widehat\psi}$
+and denote the resulting law by $\widehat{\mathbb Q}$. Its coordinates
+remain independent with probabilities
+\[
+ \widehat r_j=\frac{r_je^{-\alpha^*\varepsilon_j}}
+                       {1-r_j+r_je^{-\alpha^*\varepsilon_j}}.
+\]
+Thus $\widehat r_j\asymp r_j$ and $1-\widehat r_j\asymp1-r_j$.
+The triangle inequality gives
 \[
  \left(\sum_jr_j(1-r_j)(w_j+\varepsilon_j)^2\right)^{1/2}
- \ge \sqrt{c{np}}-\sqrt{B_2}.
+ \ge \sigma-\sqrt{B_2}.
 \]
-For large ${np}$, the variance of $\widehat T$ under $\widehat{\mathbb{Q}}$ is therefore
-between positive constant multiples of ${np}$. Its centered third absolute
-moments sum to $O({np})$ because $w_j+\varepsilon_j$ are uniformly bounded and
-$\sum_j\widehat r_j=O({np})$. Berry--Esseen bounds every unit interval under
-$\widehat{\mathbb{Q}}$ by $C/\sqrt {np}$, irrespective of its mean. Multiplication by the displayed exponential-moment bound
-cancels the $1/\sqrt{np}$ interval factor. The same interval summation
-therefore proves \eqref{eq:sharp-transfer}.
+Consequently $\operatorname{Var}_{\widehat{\mathbb Q}}(\widehat T)
+\asymp np$ for large $np$. The sum of the third absolute centered
+moments is $O(np)$ by boundedness of the coefficients and
+$\sum_j\widehat r_j=O(np)$. Berry--Esseen again bounds the probability
+of every unit interval by $C/\sqrt{np}$, regardless of the new mean.
+The same interval sum gives
+\[
+ \PP(\widehat T\le x\mid\mathcal W)
+ \le C e^{\widehat\psi+\alpha^*x}/\sqrt{np},
+\]
+which proves \eqref{eq:sharp-transfer}.
 \end{proof}
 
-\subsection{Application to the actual Bernoulli SBM oracle}
+\subsection{The Bernoulli SBM oracle}
 
-Fix a tested vertex with true label $k$ and realize the count vector
-from Section~\ref{sec:statements} using its actual incident edges.
-For this fixed target, $T_{k\ell}$ is therefore exactly its raw-row
-contrast, not an independent copy. Its distribution depends only on
-$k,\ell$, the community sizes and $P$. The vertex is still indexed by
-$i$ wherever its deleted graph or projection is used.
-For the projection arguments the linear coefficient vector is
+Throughout this application we impose the assumptions of
+\cref{restore:sbm-theorem}, including $np\to\infty$ and $np^2\le C_1$.
+Fix a vertex $i$ of true community $k$ and a competitor $\ell\ne k$.
+Define
 \begin{equation}\label{eq:sbm-weights}
  (w_{k\ell})_j
    =\log\frac{P_{kz_j}(1-P_{\ell z_j})}
                     {P_{\ell z_j}(1-P_{kz_j})},\qquad j\in[n].
 \end{equation}
-Thus, for the chosen target,
+Write $w_{k\ell,-i}$ for this vector with coordinate $i$ removed.
+Using the incident edges of $i$ to realize the counts in
+Section~\ref{sec:statements} gives
 \[
  T_{k\ell}=\sum_{j\ne i}A_{ij}(w_{k\ell})_j
        +\sum_{j\ne i}\log\frac{1-P_{kz_j}}{1-P_{\ell z_j}}.
 \]
-The nonedge term is retained, and $w_{k\ell,-i}$ means that coordinate
-$i$ is deleted. The independent binomial counts give the exact transform
+The independent binomial counts give the log transform
 \begin{equation}\label{eq:sbm-information}
  \log\E_k e^{-\alpha T_{k\ell}}
- =\sum_{r=1}^K(n_{r}-\ind{r=k})\,
+ =\sum_{r=1}^K(n_r-\ind{r=k})\,
  \log\!\left[P_{kr}^{1-\alpha}P_{\ell r}^\alpha
  +(1-P_{kr})^{1-\alpha}(1-P_{\ell r})^\alpha\right].
 \end{equation}
-The self-loop contributes nothing. To compare this exact transform
-with the full-size expression in Section~\ref{sec:oracle-scale}, note
-that the additional affinity factor obeys, for $0\le\alpha\le1$,
+
+We verify \eqref{eq:sharp-premises} uniformly over pairs. Since
+$p\le\sqrt{C_1/n}$, eventually $p\le1/2$. The probabilities lie in
+$[p/\omega,p]$, so the log-odds differences are bounded. The two rows
+of $P$ have Euclidean distance at least $\sqrt2\,\sigma_K(P)\gtrsim p$.
+On this probability interval the derivative of the logit is at least
+$1/p$. The lower bound on each community size therefore gives
+$\sum_{j\ne i}(w_{k\ell})_j^2\asymp n$.
+For every $\alpha\in[0,1]$, the tilted probabilities lie between
+$P_{kz_j}$ and $P_{\ell z_j}$. Thus the second derivative of
+$\psi(\alpha)=\log\E_k e^{-\alpha T_{k\ell}}$ is the tilted variance
+and satisfies $cnp\le\psi''(\alpha)\le Cnp$. Since
+$\psi(0)=\psi(1)=0$, integration gives
+\[
+ -\psi'(0)=\int_0^1(1-u)\psi''(u)\,\mathrm{d}u\asymp np,\qquad
+ \psi'(1)=\int_0^1u\psi''(u)\,\mathrm{d}u\asymp np.
+\]
+The upper curvature bound keeps the zero of $\psi'$ a fixed distance
+from both endpoints. At this optimizer the tilted mean is zero.
+
+The full-size transform in Section~\ref{sec:oracle-scale} includes
+one extra factor. For $0\le\alpha\le1$ it satisfies
 \[
  1-p\le P_{kk}^{1-\alpha}P_{\ell k}^{\alpha}
- +(1-P_{kk})^{1-\alpha}(1-P_{\ell k})^{\alpha}\le1.
+ +(1-P_{kk})^{1-\alpha}(1-P_{\ell k})^{\alpha}\le1
 \]
-The lower bound follows from the nonedge term, and the upper bound
-from H\"older's inequality. Taking negative logarithms and maximizing
-shows that
+by the nonedge term and H\"older's inequality. Put
+$I_{k\ell}^{(-i)}=-\min_{0\le\alpha\le1}\psi(\alpha)+\tfrac12\log(np)$.
+Comparing the two minima gives
 \[
- 0\le I_{k\ell}
-       +\min_{0\le\alpha\le1}\log\E_k e^{-\alpha T_{k\ell}}
-       -\tfrac12\log(np)\le-\log(1-p).
+ 0\le I_{k\ell}-I_{k\ell}^{(-i)}\le-\log(1-p)=O(p).
 \]
-Thus the exact transform-based exponent in \cref{lem:sharp} is
-$I_{k\ell}+O(p)$, and its exponential lies between $e^{-I_{k\ell}}$
-and $(1-p)^{-1}e^{-I_{k\ell}}$. Under $np^2\le C_1$, eventually
-$p\le1/2$, so this additional multiplier is uniformly at most two.
-Every optimizing tilt and change-of-measure identity in the lemma
-still uses the exact transform \eqref{eq:sbm-information}, not a
-fictitious observed self-loop. The optimizer of the full-size
-expression need not coincide with that exact optimizer.
-On the compact positive full-rank classes used here, probabilities are
-comparable to $p$ and bounded away from one, the weights are bounded,
-$\alpha^*$ stays away from the endpoints, and the tilted variance is comparable
-to ${np}$. To verify the last assertions, the derivatives of the transform
-at its endpoints are respectively minus and plus the two directional
-Bernoulli KL divergences, both of order ${np}$. Its second derivative is
-bounded by $C{np}$. The row separation implied by
-$\sigma_K(P)\ge c p$ gives a lower bound $c{np}$ on that derivative
-throughout $[0,1]$: tilted probabilities are comparable to $p$ and the
-sum of squared log-odds differences is at least $cn$.
-Thus \cref{lem:sharp} applies uniformly to every pair. Combining it
-with the one-coordinate comparison above gives, for every fixed
-bounded threshold $x$, the bounds
+All changes of measure use the optimizer of \eqref{eq:sbm-information}.
+The last bound and \cref{lem:sharp} give, uniformly over bounded $x$,
 \[
- \PP_k(T_{k\ell}\le x)\asymp e^{-I_{k\ell}},
- \qquad -\log\PP_k(T_{k\ell}\le x)=I_{k\ell}+O(1).
+ \PP_k(T_{k\ell}<x)\asymp\PP_k(T_{k\ell}\le x)
+ \asymp e^{-I_{k\ell}^{(-i)}}\asymp e^{-I_{k\ell}}.
 \]
-These are constant-factor comparisons, not exact risk identities.
-The use of $\tfrac12\log(np)$ is justified by the tilted variance
-being comparable to $np$ and the optimizer staying away from the
-endpoints on the stated parameter class. It is not a universal
-prefactor formula for vanishing signal separation.
 
 \subsection{Fixed-\texorpdfstring{$K$}{K} comparison and label alignment}
 
-A strict pairwise defeat of the true community forces an oracle
-error; an error entails a non-strict defeat by some competitor.
-Under the joint community-$k$ count law this gives
+A strict defeat by any competitor forces an oracle error, and every
+error entails a weak defeat. Under the tie rule in \eqref{eq:oracle-risk},
 \[
- \begin{split}
+ \begin{aligned}
  \max_{\ell\ne k}\PP_k(T_{k\ell}<0)
  &\le\PP_k\!\left\{
        \min_{\ell<k}T_{k\ell}\le0
        \ \text{or}\ \min_{\ell>k}T_{k\ell}<0\right\}\\
  &\le\sum_{\ell\ne k}\PP_k(T_{k\ell}\le0).
- \end{split}
+ \end{aligned}
 \]
-The sharp strict and non-strict tails, together with fixed $K$, imply
+Since $K$ is fixed, the sum and maximum of the pairwise risk scales
+differ by at most a factor of $K-1$. Averaging over true communities gives
 \begin{equation}\label{eq:oracle-pairs}
  R_{\mathrm{oracle}}
  \asymp\sum_{k=1}^K\frac{n_k}{n}
                     \sum_{\ell\ne k}e^{-I_{k\ell}}.
 \end{equation}
-The weighting $n_k/n$ is the original average over vertices, regrouped
-by their true community. This is not a redefinition as a worst-pair
-oracle. The argument requires no independence among competing tests.
-Fitted partitions are aligned with the true groups by a single common
-permutation on the good event. Uniform score comparisons under that
-alignment imply
+This comparison permits arbitrary dependence among the competing tests.
+
+For the fitted labels, let $\pi$ be a single permutation chosen on
+an event $\mathcal G$. The definition of $\Mis$ gives
 \[
  \E[\Mis(\widehat z,z)\ind{\mathcal G}]
- \le\frac1n\sum_i\PP(\text{aligned fitted error at }i,\mathcal G).
+ \le\frac1n\sum_i\PP\{\pi(\widehat z_i)\ne z_i,\ \mathcal G\}.
 \]
-The ensuing pairwise bounds apply to fixed true coefficient vectors; a
-data-dependent matching does not become an independence assumption.
+In Appendix~\ref{sec:probability} the same permutation applies to
+all iterates. We use this inequality before conditioning on the
+deleted graph, so the permutation may depend on the full graph.
 
 \subsection{Exceptional coefficients}
 
-\begin{lemma}[Paying exceptional coefficients only when the row hits them]
+\begin{lemma}[Truncation of exceptional coefficients]
 \label{lem:sparse-truncated-transfer}
-Assume the oracle hypotheses of \cref{lem:sharp}, and write $p_j$
-for the un-tilted row probabilities. Suppose $p_j\le Cr_j$, as
-holds here for bounded oracle likelihood coefficients. On an independent
-training event $\mathcal E$, suppose
+Assume the oracle hypotheses and independent training setup of
+\cref{lem:sharp}. Suppose $p_j\le Cr_j$ and, on a training event
+$\mathcal E$,
 \[
- \left|\varepsilon_0+\sum_jr_j\varepsilon_j\right|\le B_1,\qquad \sum_jr_j\varepsilon_j^2\le B_2.
+ \left|\varepsilon_0+\sum_jr_j\varepsilon_j\right|\le B_1,\qquad
+ \sum_jr_j\varepsilon_j^2\le B_2
 \]
-Here $B_1,B_2$ are fixed constants. For any fixed $R>0$ and bounded
-$x$, the exceptional coordinates can be charged directly:
+for fixed $B_1,B_2$. For any fixed $R>0$ and bounded $x$,
 \begin{equation}\label{eq:sparse-truncated-transfer}
- \begin{split}
  \PP(\widehat T\le x)
- \le{}& C_Re^{-I}+\PP(\mathcal E^c)\\
- &+\E\!\left[\ind{\mathcal E}
+ \le C_Re^{-I}+\PP(\mathcal E^c)
+ +\E\!\left[\ind{\mathcal E}
              \sum_{j:|\varepsilon_j|>R}p_j\right].
- \end{split}
 \end{equation}
-The last term is the expected probability bound for the tested row
-hitting an exceptional coefficient. Since
+The last term can also be bounded using
 \[
  \sum_{j:|\varepsilon_j|>R}p_j
  \le\frac{C}{R^2}
-      \sum_jr_j\varepsilon_j^2\ind{|\varepsilon_j|>R},
+      \sum_jr_j\varepsilon_j^2\ind{|\varepsilon_j|>R}.
 \]
-a corresponding bound for the truncated quadratic error also suffices.
-Either expected term of order $e^{-I}$ is enough.
-If $I\le Cnp$ for a fixed $C$, an exceptional-term bound
-$C_se^{-snp}$ is sufficient for any fixed $s>C$.
+In particular, if $I\le Cnp$, an expected contribution of order
+$e^{-snp}$ for fixed $s>C$ is $o(e^{-I})$.
 \end{lemma}
 
 \begin{proof}
-For analysis only, set
-$\varepsilon'_j=\varepsilon_j\ind{|\varepsilon_j|\le R}$.
-Then
+Set $\varepsilon'_j=\varepsilon_j\ind{|\varepsilon_j|\le R}$. On
+$\mathcal E$,
 \[
  \left|\varepsilon_0+\sum_jr_j\varepsilon'_j\right|
  \le B_1+\frac1R\sum_{j:|\varepsilon_j|>R}r_j\varepsilon_j^2
  \le B_1+B_2/R,\qquad
  \sum_jr_j(\varepsilon'_j)^2\le B_2.
 \]
-The bounded-coefficient lemma bounds the truncated score's error by
-$C_Re^{-I}$ on $\mathcal E$.
-The two random scores agree whenever $X_j=0$ on every exceptional
-coordinate. Conditional on training, the probability they differ is
-at most $\sum_{j:|\varepsilon_j|>R}p_j$. Integrating this bound and
-paying $\PP(\mathcal E^c)$ proves the result. The truncation is a
-proof device, not an additional operation in the decoder.
+By \eqref{eq:sharp-transfer}, the conditional probability that the
+truncated score is at most $x$ is bounded by $C_Re^{-I}$. The two scores
+agree unless some $X_j=1$ with $|\varepsilon_j|>R$. Conditional on
+$\mathcal W$ this event has probability at most
+$\sum_{j:|\varepsilon_j|>R}p_j$. Integrating over $\mathcal E$ and
+adding $\PP(\mathcal E^c)$ gives \eqref{eq:sparse-truncated-transfer}.
 \end{proof}
-

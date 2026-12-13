@@ -8,7 +8,7 @@
 \usepackage{xcolor}
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
-\usepackage{bookmark}
+\IfFormatAtLeastTF{2022-06-01}{\usepackage{bookmark}}{}
 \hypersetup{pdftitle={Rate-Optimal Community Detection by Spectral Likelihood Decoding},pdfauthor={Zhixin Zhou},pdfsubject={Oracle LRT comparison, controlled spectral information loss, constant-factor sharp misclassification rates}}
 \setlength{\parskip}{3pt}
 \setlist{nosep,leftmargin=*}
@@ -196,7 +196,7 @@ identifies the signal space. Finally, $AU=U\Lambda$ gives $A\widehat\Pi=U\Lambda
 
 The distinction between the two projectors is statistical. For $j$ in community $c$, the real-valued oracle entry is $(A\Pi)_{ij}=b_{ic}/n_c$: it stores the integer count as a block average, including its random fluctuation. The empirical quantity $\widetilde b_{ic}$ need not be an integer, and our result does not assert that its error is below $1/2$ or that rounding recovers $b_{ic}$. Small subspace error alone would not imply either assertion.
 
-Instead, we control the loss relevant to the LRT. Substituting $\widetilde b_{ic}$ for $b_{ic}$ perturbs a weighted likelihood contrast. Clipping and fitted parameters introduce further changes. The proof controls these changes through conditional exponential moments and concentration under the oracle Chernoff tilt, where classification errors occur. This control is strong enough to preserve the oracle error rate up to a constant factor, including its $(np)^{-1/2}$ factor. It does not require exact recovery of each count. Ordinary consistency of the counts relative to their means, or a score approximation holding only for typical graphs, would not suffice for this rare-event comparison.
+Instead, we control the loss relevant to the LRT. Substituting $\widetilde b_{ic}$ for $b_{ic}$ perturbs a weighted likelihood contrast. Clipping and fitted parameters introduce further changes. The proof controls these changes through conditional exponential moments and concentration under the branch-specific exponential tilts at the oracle Chernoff parameter. This control is strong enough to preserve the oracle error rate up to a constant factor, including its $(np)^{-1/2}$ factor. It does not require exact recovery of each count. Ordinary consistency of the counts relative to their means, or a score approximation holding only for typical graphs, would not suffice for this rare-event comparison.
 
 The actual mean is
 \begin{equation}
@@ -252,7 +252,7 @@ At any component count, the exact E/M updates are
  &\widehat\pi_a^{\mathrm{new}}&=N_a/n.
  \label{eq:mstep}
 \end{align}
-A component of zero responsibility mass retains its previous profile. Each fit performs at least one M-step. Further exact updates may use any prescribed finite iteration bound and any stopping rule within that bound. All means remain convex combinations of the same $q$ rows, and each E/M pair increases the same working objective. The update formula is unchanged by including the nonedge term: maximizing a weighted Bernoulli cross-entropy still gives the weighted mean.
+A component of zero responsibility mass retains its previous profile. Each fit performs at least one M-step. Further exact updates may use any prescribed finite iteration bound and any stopping rule within that bound. All means remain convex combinations of the same $q$ rows, and each E/M pair leaves the working objective unchanged or increases it. The update formula is unchanged by including the nonedge term: maximizing a weighted Bernoulli cross-entropy still gives the weighted mean.
 
 \subsection{Repeated likelihood replacement for every fixed \texorpdfstring{$K$}{K}}
 \label{sec:replacement}
@@ -433,7 +433,7 @@ For every list of $K$ fitted profiles, some replacement by a true profile satisf
 Choose a minimizing fitted profile for each true class and a class contributing at least $G_*/K$. If the chosen-profile map is not onto, delete an unused profile; otherwise the map is a bijection and delete the chosen profile of this class. Inserting its true profile removes that class's loss, while all other classes retain a minimizing old profile.
 \end{proof}
 
-\begin{theorem}[Empirical replacement gives a low-loss certificate]
+\begin{theorem}[Loss after replacement]
 \label{thm:replacement-contraction}
 On the spectral event in Lemma~\ref{lem:full-spectral}, the replacement rounds of Algorithm~1 satisfy, uniformly in the round,
 \begin{align}
@@ -686,7 +686,7 @@ A zero-mass component retains its previous profile. This is an exact
 maximizer even when the weighted average is outside $[0,1]$: the derivative
 of its scalar objective has the sign of
 $\sum_i r_{ia}R_{ij}/N_a-\widehat p_{aj}$. Consequently each E/M pair
-increases the same working mixture objective. This algebraic monotonicity
+cannot decrease the working mixture objective. This algebraic monotonicity
 does not establish the replacement contraction or the statistical fitting
 certificate of Section~\ref{sec:main-results}; those require separate
 bounds for the new representation.
@@ -1341,7 +1341,7 @@ An oracle SBM classifier uses community edge counts through their Bernoulli like
 \[
  \mathbb E\,\Mis(\widehat z,z)\le C\Roracle.
 \]
-The proof controls likelihood tails after projection, clipping and fitting, including their local concentration under the oracle exponential tilt. The general-$K$ replacement certificate and the algorithm's existing final E/M update supply the required parameter accuracy. This result permits unequal community sizes and expected degrees, intermediate and dense probabilities, and either sign of signal eigenvalues. It requires neither integer count recovery nor a risk ratio tending to one.
+The proof controls likelihood tails after projection, clipping and fitting, including their local concentration under the exponential tilt for each clipping branch at the oracle Chernoff parameter. The general-$K$ replacement certificate and the algorithm's existing final E/M update supply the required parameter accuracy. This result permits unequal community sizes and expected degrees, intermediate and dense probabilities, and either sign of signal eigenvalues. It requires neither integer count recovery nor a risk ratio tending to one.
 
 The general algorithm retains both observed degrees and the eigenpairs of $WAW$. The identities $A\mathbf1=D$ and $A(WU)=W^{-1}U\Lambda$ permit exact evaluation of $A$ on their augmented span. Its reconstructed block counts preserve every observed degree, and initialization and refinement use one complete Bernoulli row criterion. This construction is defined below logarithmic expected degree. The general transfer proposition preserves the same Zhou--Li bound once its conditional cumulant, local concentration and fitted-score hypotheses hold. Establishing those hypotheses uniformly for the full regularized algorithm when $np\to\infty$ is the remaining sparse-case proof task; the unconditional theorem of the earlier sections is confined to its stated density range.
 
@@ -1359,10 +1359,12 @@ For the fixed pair $a,b$ define blockwise weights and nonedge contributions
  w_c^{ab}=\log\frac{P_{ac}(1-P_{bc})}{P_{bc}(1-P_{ac})},\qquad
  r_c^{ab}=\log\frac{1-P_{ac}}{1-P_{bc}}.
 \]
-Then the LRT in \eqref{eq:oracle-contrast} is
-$L_i^{ab}=\sum_{j\ne i}\{A_{ij}w_{z_j}^{ab}+r_{z_j}^{ab}\}$.
-We write $\alpha^*_{i,ab}$ for the minimizer of
-$\E_a\exp(-\alpha L_i^{ab})$, so its minimum equals $e^{-D^*_{i,ab}}$.
+For the oracle contrast in \eqref{eq:oracle-contrast}, write
+\[
+ L_i^{ab}=\sum_{j\ne i}\{A_{ij}w_{z_j}^{ab}+r_{z_j}^{ab}\},\qquad
+ \alpha^*_{i,ab}=\argmin_{\alpha\in[0,1]}\E_a\exp(-\alpha L_i^{ab}).
+\]
+The minimum equals $e^{-D^*_{i,ab}}$.
 
 \begin{lemma}[Uniform oracle constants]\label{lem:oracle}
 The bounds $D^*_{i,ab}\asymp np$, $\alpha^*_{i,ab}\in[\alpha_0,1-\alpha_0]$, and tilted variance $\asymp np$ hold uniformly over \eqref{eq:model-conditions}--\eqref{eq:density-condition}. The equal-prior binary oracle error is between constant multiples of $e^{-D^*_{i,ab}}/\sqrt{np}$.
@@ -1433,7 +1435,7 @@ The log-sum inequality gives $\mathcal Q\le\mathcal L$, with equality at the E-s
  \left(\sum_iR_{ia}q_{ij}\right)\log\widehat p_{aj}
  +\left(N_a-\sum_iR_{ia}q_{ij}\right)\log(1-\widehat p_{aj}).
 \]
-Its maximizer for $N_a>0$ is the weighted mean in \eqref{eq:mstep}; maximizing $\sum_aN_a\log\widehat\pi_a$ over the simplex gives $\widehat\pi_a=N_a/n$. Thus every exact E/M pair raises $\mathcal L$ and lowers $\mathcal F$. A zero-mass component contributes nothing to this objective and may retain its previous profile. All nonzero-mass updates are convex combinations of the $q$ rows. These observations also prove that all means remain in the common box on $G_H$.
+Its maximizer for $N_a>0$ is the weighted mean in \eqref{eq:mstep}; maximizing $\sum_aN_a\log\widehat\pi_a$ over the simplex gives $\widehat\pi_a=N_a/n$. Thus $\mathcal L$ is nondecreasing and $\mathcal F$ is nonincreasing along exact E/M updates. A zero-mass component contributes nothing to this objective and may retain its previous profile. All nonzero-mass updates are convex combinations of the $q$ rows. These observations also prove that all means remain in the common box on $G_H$.
 
 Since $D(q_i\Vert\widehat p_a)\ge0$, the objective is bounded above by the observation-only saturated score $S_q$. Consequently an infinite exact EM sequence has convergent objective values. This fact alone gives neither a global optimum nor community recovery. The replacement argument below supplies the latter conclusion from a different, finite-round bound.
 
@@ -1461,7 +1463,7 @@ For each deletion $r$, the saturation identity $\ell_i(\mu)=\ell_i(q_i)-D(q_i\Ve
   -\sum_i(\ell_i(q_c)-h_i^{(-r)})_+.
  \label{eq:gain-hard-loss-identity}
 \end{equation}
-Thus the implemented maximum positive all-node score gain minimizes exactly the resulting hard loss. All deletions are tested. Uniformly initializing that trial's weights changes its soft loss from hard loss by at most $n\log K$. Exact E/M fitting decreases soft loss; selecting the best trial together with the unchanged fit gives
+Thus the implemented maximum positive all-node score gain minimizes exactly the resulting hard loss. All deletions are tested. Uniformly initializing that trial's weights changes its soft loss from hard loss by at most $n\log K$. Exact E/M fitting cannot increase soft loss; selecting the best trial together with the unchanged fit gives
 \[
  \mathcal F_{t+1}\le(1-1/K)\mathcal F_t+Cn\sqrt d+n\log K,
  \qquad \mathcal F_{t+1}\le\mathcal F_t.
@@ -1476,7 +1478,13 @@ On the full-graph event of Lemma~\ref{lem:full-spectral},
 \[
  \|\widetilde A-M_0\|_{\mathrm F}^2\le Cnp,\qquad \|q-M_0\|_{\mathrm F}^2\le Cnp.
 \]
-If the fitted profiles have aligned $\ell_1$ error $o(np)$ and $-\log\min_a\widehat\pi_a=o(np)$ (in particular, if the weights are bounded below), their next E-step satisfies
+Assume that every fitted profile belongs to the common box in
+\eqref{eq:general-profile-box}. After one common permutation, suppose
+\[
+  \max_a\|\mu_a-p_{a*}\|_1=o(np),\qquad
+  -\log\min_a\widehat\pi_a=o(np).
+\]
+Then the next E-step satisfies
 \[
  \frac1n\sum_{i,a}|R^{\rm new}_{ia}-Z_{ia}|\le \frac{C}{np}.
 \]
@@ -1484,7 +1492,18 @@ If the fitted profiles have aligned $\ell_1$ error $o(np)$ and $-\log\min_a\wide
 \begin{proof}
 Best rank-$K$ approximation in operator norm gives $\|A-\widetilde A\|_{\mathrm{op}}\le\|A-M_0\|_{\mathrm{op}}\le C\sqrt{np}$. The matrix $\widetilde A-M_0$ has rank at most $2K$, proving the Frobenius bound. True probabilities lie inside the clipping interval, so clipping cannot increase squared coordinate error.
 
-The population gap $D(p_{a*}\Vert p_{b*})$ is at least $c_1np$. On the common box, changing an observation or a parameter changes its score contrast by at most a constant times its $\ell_1$ change. Thus a row with $\|q_i-p_{a*}\|_1\le t_0np$, for sufficiently small fixed $t_0$, has fitted correct-class margin at least $c_2np$ for all large $n$. Its wrong responsibility is at most $(K-1)e^{-c_2np}$. Every other row has squared $\ell_2$ error at least $t_0^2n p^2$. The Frobenius bound limits their number to $C/p$, hence their fraction to $C/(np)$.
+The population gap $D(p_{a*}\Vert p_{b*})$ is at least $c_1np$.
+The box assumption is essential here. For $x,u,v$ in its scalar interval,
+\[
+ \left|\log\frac{u(1-v)}{v(1-u)}\right|
+ +\left|\frac{x-u}{u(1-u)}\right|\le C_H.
+\]
+These terms bound the derivatives of a score contrast in the observation
+and in a fitted parameter. Hence changing either vector changes the
+contrast by at most a constant times its $\ell_1$ change.
+Every updated profile satisfies the box assumption because it is
+a convex combination of observed profiles, and a zero-mass component
+retains its previous profile in the box. Thus a row with $\|q_i-p_{a*}\|_1\le t_0np$, for sufficiently small fixed $t_0$, has fitted correct-class margin at least $c_2np$ for all large $n$. Its wrong responsibility is at most $(K-1)e^{-c_2np}$. Every other row has squared $\ell_2$ error at least $t_0^2n p^2$. The Frobenius bound limits their number to $C/p$, hence their fraction to $C/(np)$.
 \end{proof}
 
 For completeness, let $e=n^{-1}\sum_{l,a}|R_{la}-Z_{la}|$ and assume $e=o(1)$. Then $N_a=n_a+O(ne)$, and for $\bar\mu_a=n_a^{-1}\sum_{l:z_l=a}q_l$ the exact weighted mean identity gives
@@ -1596,7 +1615,13 @@ The denominator has magnitude at least $c np$, for either signal sign. Sum the s
  \sum_rt_r^2\le C/n,\qquad
  \left\|\sum_ry_ry_r^\top-I_K\right\|_{\mathrm{op}}\le C/n.
 \]
-The latter uses squared principal angles, not the unsquared projector bound.
+Indeed, with $y_r=V_0^\top u_r$ the identity
+\[
+ I_K-\sum_r y_r y_r^\top
+ =V_0^\top(I-UU^\top)V_0
+ =\{(I-UU^\top)V_0\}^\top\{(I-UU^\top)V_0\}
+\]
+squares the subspace residual and gives the $O(1/n)$ bound.
 
 Put $w_V=V^\top w_{-i}$ and $w_Q=(I-\Pi_B)w_{-i}$. Expanding the retained spectral sum gives
 \begin{align*}
@@ -1789,7 +1814,7 @@ The \texttt{residual\_seed.py} module retains several sparse-score methods, usin
 \[
  \ell_i^{\mathrm{sparse}}(\widehat p)=\sum_jq_{ij}\log\widehat p_j-\sum_j\widehat p_j.
 \]
-Its current default \path{method='global_gain_certified'} calls the separate sparse threshold-certificate implementation \texttt{Work.iterative\_certified\_growing()}. It uses an adaptive lower-only floor, a uniform-weight refit of the current centers as well as $K$ replacement trials, acceptance threshold $(\sum_{ij}q_{ij})/\sqrt{\log n}$, and a cap of $\lceil(\log n)^2\rceil$ accepted rounds. Its general-$K$ proof for the sparse range $p\to0$ with $p=\Omega(\log n/n)$ and its 24-graph implementation checks are retained as a companion version. They preceded the complete Bernoulli density extension and direct soft-loss contraction presented here, which allow the full range \eqref{eq:density-condition}.
+The default option \path{method='global_gain_certified'} uses a threshold for accepting a replacement. The routine is \texttt{Work.iterative\_certified\_growing()}. It uses an adaptive lower-only floor, a uniform-weight refit of the current centers as well as $K$ replacement trials, acceptance threshold $(\sum_{ij}q_{ij})/\sqrt{\log n}$, and a cap of $\lceil(\log n)^2\rceil$ accepted rounds. Its general-$K$ proof for the sparse range $p\to0$ with $p=\Omega(\log n/n)$ and its 24-graph implementation checks are retained as a companion version. They preceded the complete Bernoulli density extension and direct soft-loss contraction presented here, which allow the full range \eqref{eq:density-condition}.
 
 In that module, \path{method='global_gain'} is the growing-only branch, \path{method='global_gain_restarts'} selects independent residual starts, and \path{method='repair'} is the historical single-pass repair. None identifies the current full-Bernoulli Algorithm~1, whose entry point is specified above. The actual 240-graph runs used the earlier lower floor $10^{-4}\log n/n$ and their recorded protocol, not the adaptive-floor default now present in the companion module. Their profiles were not constrained to lie below one. The preserved benchmark runner explicitly selects \texttt{floor\_mode='historical'} for these original arms; their earlier source is also accessible in repository history.
 

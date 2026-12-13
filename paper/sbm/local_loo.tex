@@ -1,145 +1,219 @@
 \section{Local stability under deletion of the tested vertex}
 \label{restore:loo}
 
-The comparison below requires spectral row bounds only on neighbors
-of the tested vertex. The cap threshold is recomputed after deletion.
-We divide each capped adjacency matrix by its own scalar threshold
-to write a generalized eigenvalue equation; this does not change its
-retained eigenspace or the reconstruction $AH$.
+Deleting vertex $i$ removes its incident edges and changes the
+threshold used to cap every degree. We compare the full reconstruction
+at $i$ with a linear statistic whose coefficients are computed on the
+deleted graph. The comparison needs a bound on the spectral rows of
+that graph only at the neighbors of $i$. We write $d=np$ throughout
+this appendix.
 
 \begin{lemma}[A local scalar comparison for capped adjacency]\label{restore:loo-scalar}
-Put the tested vertex $i$ first and write $A=\left(\begin{smallmatrix}0&x^\top\\x&B\end{smallmatrix}\right)$,
-$D_i=\sum_jx_j\le L_D{np}$, and let
-$\Delta=\diag\{\max(D_{B,j},\tau_B)\}$ be recomputed from $B$.
-Suppose
+Order the vertices with $i$ first, and write
 \[
- c{np}\le\Delta_j,\qquad \sum_j\Delta_j\le C{n^2p},
- \qquad Q_B=\Delta^{-1/2}B\Delta^{-1/2}
+ A=\begin{pmatrix}0&x^\top\\ x&B\end{pmatrix},\qquad
+ D_i=\sum_jx_j\le L_Dd,\qquad
+ \Delta=\diag\{\max(D_{B,j},\tau_B)\},
+\]
+where the degrees $D_{B,j}$ and threshold $\tau_B$ are recomputed
+from $B$. Suppose $\Delta_j\ge cd$ and $\sum_j\Delta_j\le Cnd$.
+Write
+\[
+ Q_B=\Delta^{-1/2}B\Delta^{-1/2}
    =U_B(\Lambda_B/\tau_B)U_B^\top+N,
 \]
-where $\Lambda_B$ contains the retained eigenvalues of $\tau_BQ_B$,
-$NU_B=0$, $\norm N_{\op}\le C/\sqrt {np}$, and the $K$ retained
-eigenvalues of $Q_B$ have a fixed gap from zero. Let the full diagonal cap weight be
-$G=\diag(G_i,\Delta+E)$, with
+where $U_B$ contains the $K$ orthonormal retained eigenvectors and
+$\Lambda_B$ the corresponding eigenvalues of $\tau_BQ_B$.
+Assume $NU_B=0$, $\norm{N}_{\op}\le C/\sqrt d$, and that the
+retained eigenvalues of $Q_B$ are bounded away from zero in absolute
+value. Suppose the full diagonal matrix $G$ has the form
 \[
- c{np}\le G_i\le C{np},\qquad E=E_\mathrm{loc}+E_\mathrm{glob},\qquad
- 0\le E_\mathrm{loc}\le\diag(x),\quad
- \norm{E_\mathrm{glob}}_{\op}\le Cp.
+ G=\diag(G_i,\Delta+E),\qquad cd\le G_i\le Cd,
 \]
-Here ${np}\to\infty$ and ${np}\le Cn$. Suppose only on hit coordinates that
+where the change in weights splits into two diagonal terms satisfying
+\[
+ E=E_{\mathrm{loc}}+E_{\mathrm{glob}},\qquad
+ 0\le E_{\mathrm{loc}}\le\diag(x),\qquad
+ \norm{E_{\mathrm{glob}}}_{\op}\le Cp.
+\]
+Let $d\to\infty$ with $d\le Cn$. Assume that
 \begin{equation}\label{restore:loo-hit}
  \norm{\Delta_j^{-1/2}(U_B)_{j\cdot}}_2
        \le \frac{R}{n\sqrt p}\quad\text{whenever }x_j=1.
 \end{equation}
-Let $U$ contain orthonormal informative eigenvectors of $\widetilde A=WAW$, and put
+Let $U$ contain the $K$ orthonormal retained eigenvectors of
+$\widetilde A=WAW$, and set
 \[
  H=G^{-1/2}UU^\top G^{1/2},\qquad
  H_B=\Delta^{-1/2}U_BU_B^\top\Delta^{1/2}.
 \]
-For every $\norm w_\infty\le C_w$, uniformly over the stated inputs,
+Then, uniformly over these inputs and vectors $w$ with $\norm w_\infty\le C_w$,
 \begin{equation}\label{restore:loo-main}
  (AHw)_i=x^\top H_Bw_{-i}+O(1).
 \end{equation}
-Implicit constants may depend on $L_D,R,C_w$ and the other fixed bounds
-in the statement. No bound is assumed on unhit rows of $U_B$ or on $\max_j\Delta_j$.
+The constant may depend on $L_D,R,C_w$ and the other fixed bounds
+in the statement. No upper bound on $\max_j\Delta_j$ is needed.
 \end{lemma}
 
 \begin{proof}
-For $D_i=0$ both row actions vanish. For $D_i>0$, put
-$E_\Delta=\Delta^{-1/2}E\Delta^{-1/2}$, $h=\Delta^{-1/2}x$,
-$\Pi_B^\perp=I-U_BU_B^\top$. Then $\norm{E_\Delta}\le C/(np)$ and
-$\norm h^2\le CD_i/(np)$. The scalar-rescaled matrix $Q=G^{-1/2}AG^{-1/2}$ differs from
-$\diag(0,Q_B)$ by $O({(np)}^{-1/2})$: its off-diagonal row has norm
-at most $C\sqrt{D_i/(G_i{np})}$, and the lower renormalization has norm
-$O({(np)}^{-1})$. Thus the full signal remains separated.
+We use Euclidean norms for vectors and operator norms for matrices
+unless a subscript indicates otherwise. Define
+\[
+ E_\Delta=\Delta^{-1/2}E\Delta^{-1/2},\qquad
+ h=\Delta^{-1/2}x,\qquad
+ \Pi_B^\perp=I-U_BU_B^\top .
+\]
+The assumptions give $\norm{E_\Delta}\le C/d$ and
+$\norm h^2\le CD_i/d$. Since $\Delta$ dominates the degree matrix
+of $B$, $\norm{Q_B}\le1$. With $S=(I+E_\Delta)^{-1/2}$, the
+rescaled full matrix is
+\[
+ Q=G^{-1/2}AG^{-1/2}
+ =\begin{pmatrix}
+  0&G_i^{-1/2}h^\top S\\
+  G_i^{-1/2}Sh&SQ_BS
+ \end{pmatrix}.
+\]
+We have $\norm{S-I}\le C/d$. The lower block therefore differs
+from $Q_B$ by $O(1/d)$, and the off-diagonal row has norm at most
+$C\sqrt{D_i/(G_id)}=O(d^{-1/2})$. Weyl's inequality shows that
+the $K$ retained eigenvalues of $Q$ remain bounded away from zero,
+regardless of their signs.
 
-For an eigenvalue $\mu_r$ of $Q=\widetilde A/\tau_A$, write a full
-generalized eigenvector as
+\medskip\noindent\textbf{Generalized eigenvectors.}
+Let $Qu_r=\mu_r u_r$ be a retained eigenpair with $\norm{u_r}=1$.
+The vector $g_r=G^{-1/2}u_r$ satisfies
+$Ag_r=\mu_r Gg_r$ and $g_r^\top Gg_r=1$. Write
 \[
- G^{-1/2}u_r=\binom{t_r}{\Delta^{-1/2}(U_By_r+u_r^\perp)},
- \qquad U_B^\top u_r^\perp=0.
+ g_r=\begin{pmatrix}t_r\\ \Delta^{-1/2}b_r\end{pmatrix},\qquad
+ b_r=U_By_r+u_r^\perp,\qquad U_B^\top u_r^\perp=0 .
 \]
-The exact top and complementary equations are
-\begin{align*}
- h^\top(U_By_r+u_r^\perp)&=\mu_r G_i t_r,\\
- (\mu_rI-N+\mu_r\Pi_B^\perp E_\Delta \Pi_B^\perp)u_r^\perp
-   &=t_r\Pi_B^\perp h-\mu_r\Pi_B^\perp E_\Delta U_By_r.
-\end{align*}
-The inverse $T_r$ of the complementary operator is bounded. Therefore
+Since $G_it_r^2+b_r^\top(I+E_\Delta)b_r=1$, both
+$\norm{b_r}$ and $\norm{y_r}$ are bounded. Multiplying the lower
+block of the generalized eigenvalue equation by $\Delta^{-1/2}$
+gives the two equations
 \[
- (\mu_r G_i-(\Pi_B^\perp h)^\top T_r\Pi_B^\perp h)t_r
-  =(U_B^\top h)^\top y_r
-       -\mu_r(\Pi_B^\perp h)^\top T_r\Pi_B^\perp E_\Delta U_By_r.
+ h^\top b_r=\mu_r G_i t_r,\qquad
+ t_rh+Q_B b_r=\mu_r(I+E_\Delta)b_r.
 \]
-The denominator has magnitude at least $c{np}-CD_i/(np)\ge c'{np}$.
-Here $G_i=\max(D_i,\tau_A)\asymp {np}$ is the diagonal weight in this formula.
-The matrix $Y=(y_1,\ldots,y_K)$ and its inverse have bounded norm,
-by the signal-space angle and $(I+E_\Delta)^{1/2}=I+O({(np)}^{-1})$.
+Put $h_\perp=\Pi_B^\perp h$. Projecting the second equation onto
+$\col(U_B)^\perp$ gives
+\[
+ (\mu_r I-N+\mu_r\Pi_B^\perp E_\Delta\Pi_B^\perp)u_r^\perp
+ =t_r h_\perp-\mu_r\Pi_B^\perp E_\Delta U_By_r.
+\]
+Denote the inverse on this subspace by $T_r$. Its norm is bounded
+because $\norm{N}+|\mu_r|\norm{E_\Delta}=O(d^{-1/2})$ and
+$|\mu_r|\asymp1$. Solving for $u_r^\perp$ and substituting into the
+top equation yields
+\[
+ (\mu_rG_i-h_\perp^\top T_rh_\perp)t_r
+ =h^\top U_By_r-\mu_r h_\perp^\top T_r\Pi_B^\perp E_\Delta U_By_r.
+\]
+The coefficient of $t_r$ has magnitude at least
+$cd-CD_i/d\ge c'd$ for large $d$.
 
-The local row premise and the global threshold perturbation give
+\medskip\noindent\textbf{Bounds from the neighboring rows.}
+Put $V=\Delta^{-1/2}U_B$ and $J=\{j:x_j=1\}$. By \eqref{restore:loo-hit},
+$\norm{V_{J\cdot}}_F\le R\sqrt{D_i/(nd)}$ and
+$\norm{h^\top U_B}=\norm{x^\top V}\le RD_i/\sqrt{nd}$.
+The local part of $E$ is supported on $J$. Hence
 \[
- \norm{U_B^\top h}\le \frac{C_RD_i}{n\sqrt p},\qquad
- \norm{E_\Delta U_B}_F\le C_R\sqrt{D_i}/({np}\sqrt n)+C/n.
+ \norm{E_\Delta U_B}_F
+ \le \frac{C}{\sqrt d}\norm{V_{J\cdot}}_F
+      +\frac{Cp}{d}\norm{U_B}_F
+ \le C_R\left(\frac{\sqrt{D_i}}{d\sqrt n}+\frac1n\right).
 \]
-The $C/n$ term is retained; it need not be supported on the neighbors.
-Substitution yields, for $U_\perp=(u_1^\perp,\ldots,u_K^\perp)$,
+The second term accounts for the change in threshold across the
+whole graph. The scalar equation just derived now gives
+\[
+ |t_r|\le\frac{C_R}{d}\left\{
+ \frac{D_i}{\sqrt{nd}}+\sqrt{\frac{D_i}{d}}
+ \left(\frac{\sqrt{D_i}}{d\sqrt n}+\frac1n\right)\right\}
+ \le\frac{C_R}{\sqrt{nd}},
+\]
+using $D_i\le L_Dd$ and $d\le Cn$. The complementary equation gives
+$\norm{u_r^\perp}\le C(|t_r|\sqrt{D_i/d}+\norm{E_\Delta U_B}_F)$.
+With $t=(t_1,\ldots,t_K)^\top$ and
+$U_\perp=(u_1^\perp,\ldots,u_K^\perp)$, fixed $K$ therefore implies
 \begin{equation}\label{restore:loo-refined}
  \norm t\le \frac{C_R}{n\sqrt p},\qquad
- \norm{U_\perp}\le C_R\{\sqrt{D_i}/({np}\sqrt n)+1/n\}.
-\end{equation}
-Let $V=\Delta^{-1/2}U_B$, $v_r=\Delta^{-1/2}u_r^\perp$ and
-$f_r=Vy_r+v_r$. Write $t=(t_1,\ldots,t_K)^\top$, 
-$v=(v_1,\ldots,v_K)$ and $f=(f_1,\ldots,f_K)$. Exact generalized orthonormality gives
-\[
- Y^\top Y+U_\perp^\top U_\perp+G_i tt^\top+f^\top Ef=I.
-\]
-On the local part of $E$, use the hit-row bound; on its global part
-use $\norm{E_\mathrm{glob}}\le Cp$ and
-$\norm f\le C/\sqrt {np}$. Consequently
-\begin{equation}\label{restore:loo-gram}
- \norm{YY^\top-I}\le C_R\{D_i/({n^2p})+1/n\}.
+ \norm{U_\perp}_F\le C_R\left(\frac{\sqrt{D_i}}{d\sqrt n}+\frac1n\right)
+ \le \frac{C_R}{\sqrt{nd}} .
 \end{equation}
 
-For $w_V=V^\top\Delta w_{-i}$, the exact row expansion is
+\medskip\noindent\textbf{Accuracy of the Gram matrix.}
+Let $Y=(y_1,\ldots,y_K)$, $v=\Delta^{-1/2}U_\perp$ and $f=VY+v$.
+The columns of $G^{-1/2}U$ are orthonormal in the $G$ inner product.
+Since $U_B^\top U_\perp=0$, this gives the exact identity
 \[
- (AHw)_i=
- \sum_r(x^\top Vy_r+x^\top v_r)
- \{G_i t_rw_i+y_r^\top w_V+v_r^\top\Delta w_{-i}
-                                      +f_r^\top Ew_{-i}\}.
+ I=G_i tt^\top+ f^\top(\Delta+E)f
+  =Y^\top Y+U_\perp^\top U_\perp+G_i tt^\top+f^\top Ef .
 \]
-Only total degree is needed to bound global coefficient vectors. In
-particular,
-\begin{align*}
- \norm{x^\top V}&\le \frac{C_RD_i}{n\sqrt p},&
- \norm{w_V}&\le Cn\sqrt p,\\
- \norm{x^\top v}&\le C_R\{D_i/({(np)}^{3/2}\sqrt n)+\sqrt{D_i}/(n\sqrt {np})\},&
- \norm{v^\top\Delta w_{-i}}&\le C_R\{\sqrt{D_i/(np)}+\sqrt{p}\},\\
- \norm{G_i t}&\le C_R\sqrt{p},&
- \norm{f^\top Ew_{-i}}&\le C_R\{\frac{D_i}{n\sqrt p}+\sqrt{p}\}.
-\end{align*}
-For example the global part of the last bound follows from
-$|f_r^\top E_\mathrm{glob}w_{-i}|
-\le (Cp)C_w\sqrt n\norm{f_r}\le C\sqrt{p}$.
-The leading term is $x^\top VYY^\top w_V$; its error relative to
-$x^\top VV^\top\Delta w_{-i}$ is
-$O(D_i^2/({n^2p})+D_i/n)$. Every other product is bounded by a fixed
-multiple of
+The two quadratic terms following $Y^\top Y$ have norms at most
+$C_R/(nd)$ and $C_R/n$, respectively. To control the last term,
+use $\norm{Y}\le C$, $\norm v_F\le C_R/(d\sqrt n)$ and the preceding
+bound on $V_{J\cdot}$. These imply
 \[
- D_i/(np)+\sqrt{D_i/n}+D_i^2/({n^2p})+D_i/n+D_i\sqrt{D_i}/({np}\sqrt n).
+ \norm{f_{J\cdot}}_F
+ \le C_R\left(\sqrt{\frac{D_i}{nd}}+\frac1{d\sqrt n}\right),
+ \qquad \norm f\le C/\sqrt d .
 \]
-These quantities are bounded for $D_i\le L_D{np}$ and ${np}\le Cn$.
-This proves the scalar comparison.
+Consequently $\norm{f^\top Ef}\le\norm{f_{J\cdot}}_F^2+Cp\norm f^2$.
+As $Y$ is square, $YY^\top$ and $Y^\top Y$ have the same eigenvalues.
+We conclude that
+\begin{equation}\label{restore:loo-gram}
+ \norm{YY^\top-I}=\norm{Y^\top Y-I}
+ \le C_R\left(\frac{D_i}{nd}+\frac1n\right)\le\frac{C_R'}n .
+\end{equation}
+
+\medskip\noindent\textbf{Action on a bounded vector.}
+Write $w_V=V^\top\Delta w_{-i}$ and collect the remaining terms in
+\[
+ a=G_i t w_i+v^\top\Delta w_{-i}+f^\top E w_{-i}.
+\]
+The identity $H=(G^{-1/2}U)(G^{-1/2}U)^\top G$ gives
+\[
+ (AHw)_i=x^\top f(Y^\top w_V+a).
+\]
+We show that $\norm a=O(1)$. First, $\norm{G_it}\le C_R\sqrt p$.
+Next, $\norm{\Delta^{1/2}w_{-i}}\le C\sqrt{nd}$ by the sum bound on
+$\Delta_j$. This gives $\norm{w_V}\le C\sqrt{nd}$ and
+$\norm{v^\top\Delta w_{-i}}\le C\sqrt{nd}\norm{U_\perp}_F\le C_R$.
+Finally, using $|J|=D_i$ and the bounds on $f$ gives
+\[
+ \norm{f^\top Ew_{-i}}
+ \le C\sqrt{D_i}\norm{f_{J\cdot}}_F+Cp\sqrt n\norm f
+ \le C_R\sqrt p .
+\]
+Thus the sum of the weights suffices even if an individual
+$\Delta_j$ is large.
+
+Since $H_B=VV^\top\Delta$, the difference of interest is
+\[
+ (AHw)_i-x^\top H_Bw_{-i}
+ =x^\top V(YY^\top-I)w_V+x^\top vY^\top w_V+x^\top f a .
+\]
+The first term is $O(D_i/n)$ by \eqref{restore:loo-gram} and
+$\norm{x^\top V}\le RD_i/\sqrt{nd}$. For the second,
+$\norm{x^\top v}\le\norm h\norm{U_\perp}_F\le C_R/\sqrt{nd}$,
+which offsets the factor $\sqrt{nd}$ in the bound on $w_V$.
+For the last term, $\norm{x^\top f}\le\sqrt{D_i}\norm{f_{J\cdot}}_F
+\le C_R\sqrt p$. All three terms are uniformly bounded, proving
+\eqref{restore:loo-main}.
 \end{proof}
 
-For the empirical cap threshold $\tau=b_0\bar D$, the displayed decomposition of
-$E$ is automatic on the two-sided total-degree event. Indeed, if
-$\bar D_B$ is the mean degree of $B$, then
+For the empirical cap, the decomposition of $E$ follows directly
+from the change in the degree sum. If $\bar D_B$ is the mean degree
+of $B$, then
 \[
  \tau_A-\tau_B=b_0(2D_i-\bar D_B)/n.
 \]
-First change each deleted degree by $x_j$ while keeping $\tau_B$;
-this yields $E_\mathrm{loc}\in[0,\diag(x)]$. Then change the threshold;
-this yields $\norm{E_\mathrm{glob}}\le C_{L_D}p$.
+Increasing $D_{B,j}$ by $x_j$ while holding $\tau_B$ fixed gives
+$0\le E_{\mathrm{loc}}\le\diag(x)$. Changing the threshold from
+$\tau_B$ to $\tau_A$ then gives
+$\norm{E_{\mathrm{glob}}}_{\op}\le|\tau_A-\tau_B|\le C_{L_D}p$
+on the total-degree event with $D_i\le L_Dd$.
 
 \begin{corollary}[Exact-degree reconstruction and simple hollowing]
 \label{restore:loo-corrected}
@@ -164,36 +238,46 @@ The definition gives the exact row identity
 \]
 Apply the preceding lemma to $w-\bar w_{-i}\one$, whose entries
 are bounded by $2C_w$. Equation~\eqref{restore:loo-refined} gives
-$\norm{U_{i\cdot}}_2^2=G_i\norm t^2\le C_R/n$, so
-$|\widehat A_{ii}|\le C_Rp$. The final term is therefore $O(p)=O(1)$,
+$\norm{U_{i\cdot}}_2^2=G_i\norm t^2\le C_R/n$. Since
+$\widehat A=G^{1/2}U\diag(\mu_r)U^\top G^{1/2}$, we obtain
+$|\widehat A_{ii}|\le CG_i\norm{U_{i\cdot}}_2^2\le C_Rp$.
+The final term is therefore $O(p)=O(1)$,
 proving \eqref{restore:loo-corrected-action}. The degree and diagonal
 identities follow directly from \eqref{restore:reconstruction}.
 \end{proof}
 
-The independent coefficient vector in
-\eqref{restore:loo-corrected-action} has perturbation
-$(H_B-I)(w_{-i}-\bar w_{-i}\one)$. For block-constant contrasts it
-therefore admits the tilted cancellation in
-\cref{lem:sbm-floor-cancellation}.
-For clarity, the hit-row exception is paid directly. On the
-training event, $\Delta_j\ge c {np}$, so
-\[
- \{j:\norm{\Delta_j^{-1/2}(U_B)_{j\cdot}}_2
-                          >\frac{R}{n\sqrt p}\}
- \subseteq
- \{j:\sqrt n\norm{(U_B)_{j\cdot}}_2>R\sqrt c\}.
-\]
-\Cref{restore:tail-energy-lemma} bounds the expected cardinality of
-this set on the training event by $Cn e^{-c'{np}\log R}$.
-Conditioning only on the deleted graph and using $P_{z_i z_j}\le p$
-therefore bounds the probability that the tested row hits it by
-$C{np} e^{-c'{np}\log R}$. Choosing a sufficiently large fixed $R$
-gives any prescribed fixed exponential rate $s$.
-The upper-degree exception $D_i>L_D{np}$ has arbitrarily large exponential
-rate after increasing the fixed $L_D$. Neither bound uses a union over
-all possible tested targets.
+For a deterministic contrast $w$, the coefficient vector on the
+right of \eqref{restore:loo-corrected-action} depends only on $B$.
+Its difference from $w_{-i}$ is
+$(H_B-I)(w_{-i}-\bar w_{-i}\one)$. When $w$ is block constant,
+\cref{lem:sbm-floor-cancellation} controls the mean of the resulting
+score perturbation under the oracle tilt. In applying the corollary we first use the
+fitted-score comparison to replace the fitted contrast by the true
+one. This order preserves independence between the coefficients
+and the tested row.
 
-Uniformity in $w$ is an algebraic stability statement. It does not make
-full-graph fitted coefficients independent of $x$. The fitted-score
-bound first replaces them by deterministic true contrasts; only then
-is the independent sharp-tail bound applied.
+It remains to control violations of \eqref{restore:loo-hit}. On the
+training event $\mathcal E_i$ for $B$, the bound $\Delta_j\ge cd$
+gives
+\[
+ \left\{j:\norm{\Delta_j^{-1/2}(U_B)_{j\cdot}}_2>
+                       \frac R{n\sqrt p}\right\}
+ \subseteq
+ \left\{j:\sqrt n\norm{(U_B)_{j\cdot}}_2>R\sqrt c\right\}.
+\]
+Denote the set on the left by $J_R(B)$. Each index on the right
+contributes at least $cR^2/n$ to the truncated energy. Applying
+\cref{restore:tail-energy-lemma} on the graph of size $n-1$ with
+threshold $R\sqrt c/2$ therefore gives
+$\E[\ind{\mathcal E_i}|J_R(B)|]\le Cn e^{-c'd\log R}$
+for sufficiently large fixed $R$. Conditional on $B$, each edge
+from $i$ has probability at most $p$. Thus
+\[
+ \PP\{\mathcal E_i,\ J\cap J_R(B)\ne\varnothing\}
+ \le p\,\E[\ind{\mathcal E_i}|J_R(B)|]\le Cd e^{-c'd\log R},
+ \qquad J=\{j:x_j=1\}.
+\]
+For any prescribed $s>0$, taking $R$ sufficiently large makes this
+bound $O(e^{-sd})$. The same rate holds for $\PP(D_i>L_Dd)$ by
+a Chernoff bound with $L_D$ sufficiently large. Both estimates apply
+to the tested vertex alone.

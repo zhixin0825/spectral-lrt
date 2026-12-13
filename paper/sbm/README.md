@@ -1,27 +1,35 @@
-# Current manuscript: v21
+# Rate-Optimal Spectral Likelihood-Ratio Clustering in Stochastic Block Models
 
-**Rate-Optimal Spectral Likelihood-Ratio Clustering in Stochastic Block Models**  
-**Zhixin Zhou**  
-**October 28, 2026**
+**Zhixin Zhou · Revision v22 · December 12, 2026**
 
-These are the manuscript sources from `sbm_spectral_likelihood_source_20261028_v21.zip`, synchronized on October 29, 2026. The source entry point is `main.tex`; `article.tex` contains the introduction, model, algorithms and main results. `experiments.tex` contains Section 5. All seven proof appendices and both bibliography files are included.
+## Reading the paper
 
-The TeX, bibliography and experiment descriptions retain the v21 content. Only `sharp_tail.tex` and `references.bib` have one additional final newline relative to the source archive. No statement, equation, algorithm step, reference, experiment value or manuscript date was changed during synchronization.
+Start with the two-community example in Section 2. The count correction in Section 3 continues the example and Algorithm 1 describes the general case. Theorem 4.1 bounds the expected misclassification proportion by a constant times the risk of the oracle classifier. The comparison assumes the structural bounds in Section 2, diverging np and bounded np². Section 4.2 summarizes the proof.
 
-## Build
+The entry point is `main.tex`. The main exposition is in `article.tex`, followed by `experiments.tex`. The appendix files are listed in reading order.
+
+| Appendix | File | Purpose |
+| --- | --- | --- |
+| A | `sharp_tail.tex` | Sharp Bernoulli testing bounds and perturbations |
+| B | `geometry.tex` | Spectral concentration and weighted projections |
+| C | `row_tail.tex` | Energy and counts of large spectral rows |
+| D | `local_loo.tex` | Stability after deleting the tested vertex |
+| E | `fitting.tex` | Initialization, probability estimates and repeated updates |
+| F | `high_range.tex` | Exponential probability bounds above the logarithmic scale |
+| G | `risk_proof.tex` | Conditioning, local exceptions and averaging |
+
+## Building the paper
+
+Open `main.tex` in a TeX editor or run the following in a POSIX shell.
 
 ```sh
 sh build.sh
 ```
 
-Requirements: PDFLaTeX with the packages used by `main.tex`; Python 3 with pandas and matplotlib if `figures/risk_ratios.pdf` is absent. The figure-generation script uses the unchanged v21 `experiments/production/summary.csv`. It reconstructs the original plot from saved values and does not rerun or fit simulations. Only its output-directory path is adapted to this repository layout.
+The script uses PDFLaTeX and BibTeX and produces `main.pdf`. It uses the included `main.bbl` if BibTeX is unavailable. The source package includes the figure, so building the paper requires no Python packages. The accompanying PDF was compiled with Tectonic and BibTeX. Line breaks may vary with the TeX distribution.
 
-The script runs BibTeX when available; otherwise the included v21 `main.bbl` is used. The output is `main.pdf`.
+## Reproducing Figure 1
 
-## Provenance and boundaries
+Run `python experiments/make_figure.py` with Python 3, pandas and Matplotlib installed. The script reads `experiments/production/summary.csv` and writes `figures/risk_ratios.pdf`. The 18 summary rows are the original v21 primary simulation results. Table 1 reports the mean misclassification at K = 3 and n = 8,000 as 0.001078 after rounding 0.0010775 to four significant figures.
 
-The title and terminology are the agreed v21 version. Whole-partition recovery is called clustering; vertexwise decisions and the oracle retain classifier/classification terminology. The full algorithm retains raw degrees and one regularized adjacency eigensystem. The oracle-risk guarantee and its qualifications are unchanged.
-
-The old files `sbm_spectral_likelihood.pdf`, `sbm_spectral_likelihood_source.zip`, and earlier build/audit/checksum records are historical artifacts, not a v21 publication. This synchronization publishes the current TeX and the data/script needed for its figure. The complete experiment-by-experiment data and revision history remain in the v21 conversation archive; this upload does not claim that all archive files were separately published.
-
-Other directories and the separate main branch are not overwritten.
+The package contains aggregate results for the primary experiments. It omits individual graphs, stress-test replicates and simulation code.

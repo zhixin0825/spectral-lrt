@@ -1,175 +1,142 @@
 \section{Introduction}\label{sec:related-work}
 
-The stochastic block model has a long history as a statistical model
-for community structure in networks. \citet{holland1983} introduced the stochastic blockmodel
-framework in 1983, in which connection probabilities are determined by the
-communities of the two endpoints. Subsequent work developed likelihood
-and Bayesian estimation of latent block structure~\citep{snijders1997,nowicki2001},
-statistical formulations of community recovery~\citep{bickelchen2009},
-and asymptotic theory for likelihood and variational
-estimators~\citep{bickel2013}. A central question throughout this
-literature is how accurately the unknown communities can be recovered
-by a computationally feasible procedure.
+Suppose we keep the degrees of the vertices and a few eigenvectors
+and eigenvalues of a network, then discard its adjacency matrix.
+Can we still classify each vertex as accurately, up to a constant
+factor in risk, as an oracle that sees every edge and knows the
+other labels? The question matters for spectral clustering because
+a common way to improve an initial partition is to return to the
+graph and count each vertex's neighbors in the estimated communities.
 
-\paragraph{Spectral clustering.}
-A standard approach first represents each vertex by a small number of
-spectral coordinates and then clusters these coordinates, typically by
-$k$-means. \citet{rohe2011} studied Laplacian
-spectral clustering, while \citet{sussman2012} analyzed adjacency spectral embedding.
-\citet{lei2015} established consistency guarantees for
-adjacency spectral clustering under sparse block models. These results
-provide a statistical foundation for the familiar combination of a
-spectral representation and a geometric clustering step.
+\paragraph{What the classifier needs.}
+Consider two communities. Write $b_{i1}$ and $b_{i2}$ for the numbers
+of neighbors of vertex $i$ in the two groups. The log-likelihood
+ratio for classifying $i$ has the form
+\[
+  w_1 b_{i1}+w_2 b_{i2}+c_i
+  =w_2 D_i+(w_1-w_2)b_{i1}+c_i,
+  \qquad D_i=b_{i1}+b_{i2},
+\]
+where the weights depend on the block probabilities and the
+intercept accounts for nonedges. Once we know $D_i$, only one
+count remains to be estimated. More generally, for $K$ communities
+the degree fixes the sum of the $K$ counts, leaving $K-1$ free
+directions in the count vector. We estimate these directions from
+a single regularized eigensystem.
 
-Sparse graphs require additional care because unusually large or small
-degrees can affect the spectral representation. Regularized spectral
-procedures were studied by \citet{qin2013} and \citet{joseph2016}; \citet{llv2017}
-established concentration results for regularized random graphs.
-\citet{zhouamini2019} analyzed data-driven
-regularization, spectral truncation and clustering in general bipartite
-models, including expected degrees growing arbitrarily slowly.
-\citet{chin2015} developed further spectral recovery
-methods for sparse block models. Thus a logarithmic lower bound on
-expected degree is not an intrinsic requirement of every spectral
-approach.
+\paragraph{Main result.}
+For the stochastic block model (SBM) of \citet{holland1983}, our
+procedure uses a spectral initialization followed by a block
+probability fit and a simultaneous likelihood-ratio update. Each
+fit and update uses only the retained degrees and eigenpairs.
+Let $R_{\mathrm{oracle}}$ be the average error of the classifier
+that knows the probabilities and all labels except the one being
+tested. Under the conditions of \cref{restore:sbm-theorem}, we prove
+\[
+ \E\Mis(\widehat z,z)\le C R_{\mathrm{oracle}},\qquad R_{\mathrm{oracle}}\asymp \frac{\exp(-D_*)}{\sqrt{np}},
+\]
+where $\Mis$ is the fraction of errors after label matching,
+$p$ is the largest block probability, and $D_*$ is the minimum
+pairwise Chernoff information defined in Section~\ref{sec:oracle-scale}.
+The result allows unequal community sizes and expected degrees,
+a fixed $K$, and any sequence with $np\to\infty$ and $np^2=O(1)$
+under the structural conditions in Section~\ref{sec:statements}.
+One update suffices. The constant is uniform over any further
+finite number of updates, including a data-dependent stopping time.
 
-\paragraph{Likelihood refinement and optimal error rates.}
-Consistency alone does not determine whether the misclassification
-rate is close to the best possible rate. A common way to improve an
-initial clustering is to estimate its connection probabilities and
-reclassify each vertex using its connections to the estimated
-communities. Comparing two candidate labels is then a local
-likelihood-ratio calculation, possibly with a penalty or a
-pseudo-likelihood approximation. \citet{amini2013} developed scalable pseudo-likelihood methods
-based on incident block counts. \citet{zhangzhou2016}
-characterized minimax misclassification rates through local testing,
-and \citet{gao2017} showed how penalized
-local likelihood refinement can turn a weakly consistent initializer
-into an estimator attaining optimal misclassification rates.
+\paragraph{Why the prefactor matters.}
+An additive error of order $o(np)$ in a score can still multiply a
+small error probability by a diverging factor. To retain the
+$(np)^{-1/2}$ prefactor we control the score near the decision
+boundary. We delete the tested vertex in the proof, which makes
+the approximating coefficients independent of its incident edges.
+A projection identity bounds the perturbation under the oracle
+Chernoff tilt. For slowly diverging expected degrees, a few spectral
+rows may be large. We bound the expected number of such rows and
+the probability that the tested vertex connects to one of them.
+This permits $np$ to grow more slowly than $\log n$.
 
-The distinction between a leading error exponent and an actual
-constant-factor risk comparison matters here. \citet{zhouamini2020} combined spectral initialization with two
-pseudo-likelihood classifications to obtain an oracle-optimal
-biclustering rate up to constants. \citet{zhouli}
-established sharp testing bounds that retain the prefactor and used
-likelihood updates to obtain rate-optimal SBM recovery. These methods
-show that accurate initialization need not itself be statistically
-optimal: likelihood refinement can recover information that a purely
-geometric assignment does not use. In these constructions the local
-refinement uses observed edges or observed block counts, in addition
-to the initial clustering.
+\subsection{Relation to previous work}
 
-\paragraph{The question addressed here.}
-This development suggests a natural question: can a spectral
-representation itself support the sharp recovery accuracy associated
-with likelihood refinement, without returning to individual adjacency
-entries? By a \emph{spectral representation} we mean the retained
-leading eigenvectors together with their associated eigenvalues.
-The question is not whether spectral initialization can be followed by
-an edge-based likelihood update, but whether the update can instead
-be computed from the retained representation.
+\paragraph{Spectral initialization.}
+Early likelihood and Bayesian approaches to the SBM include
+\citet{snijders1997,nowicki2001,bickelchen2009,bickel2013}.
+Spectral clustering uses the geometry of a low-dimensional embedding
+to construct a partition
+\citep{rohe2011,sussman2012,lei2015}. In sparse graphs degree
+fluctuations can distort the embedding. Regularization and spectral
+concentration provide ways to control their effect
+\citep{qin2013,joseph2016,llv2017,chin2015}.
+\citet{zhouamini2019} established consistency for general bipartite
+models with arbitrarily slowly diverging expected degrees.
 
-There is already important progress on the accuracy of spectral
-methods themselves. \citet{afwz} developed
-entrywise eigenvector analysis with sharp community-recovery
-consequences. \citet{zhang} obtained matching leading-exponent
-bounds for spectral clustering through truncated spectral-row
-analysis. Probabilistic classification of spectral coordinates has
-also been studied, for example by \citet{suwan2016}. Our target is a constant-factor comparison
-with a raw-edge likelihood oracle, rather than only a leading-exponent
-comparison or a Gaussian model for the embedding coordinates.
+\paragraph{Likelihood refinement.}
+\citet{amini2013} used incident block counts in a scalable
+pseudo-likelihood method. \citet{zhangzhou2016} related minimax
+misclassification to local testing, and \citet{gao2017} showed
+how a local likelihood update can improve a weakly consistent
+initializer to an optimal exponential rate.
+\citet{zhouamini2020} obtained a constant-factor oracle comparison for
+biclustering using spectral initialization and two pseudo-likelihood
+classifications. \citet{zhouli} proved sharp testing bounds and
+applied them to SBM recovery. These procedures use observed edges or
+block counts during refinement. Here the classifier has to reconstruct
+the counts from the retained representation.
 
-We give an affirmative answer to this oracle-risk question for a
-\emph{degree-augmented spectral representation}: one eigensystem of a
-regularized adjacency matrix together with the original vertex degrees.
-We call the resulting procedure \emph{spectral likelihood-ratio clustering}.
-It reconstructs incident block counts, estimates block probabilities,
-and updates the partition through vertexwise likelihood-ratio classification.
-None of these later operations accesses individual adjacency entries.
-The main theorem bounds its expected fraction of misclassified vertices
-by a fixed constant times the error of an oracle that knows the true
-connection probabilities and the other vertices' community labels and
-classifies a vertex from its raw incident edges. The result allows
-arbitrarily slowly diverging expected degrees on the positive,
-well-conditioned model class specified in Section~\ref{sec:statements}.
-The upper sparsity restriction and all other assumptions are stated in
-Section~\ref{sec:main-result}; no logarithmic degree lower bound is
-imposed.
+\paragraph{Accuracy of spectral methods.}
+\citet{afwz} used entrywise eigenvector analysis to study sharp
+recovery in the symmetric two-community SBM. \citet{zhang} derived
+matching leading-exponent bounds for spectral clustering using
+truncated spectral rows. \citet{suwan2016} studied probabilistic
+classification of spectral coordinates. Our result compares the
+error of the degree-augmented spectral procedure directly with the
+finite-sample Bernoulli oracle risk.
 
-The spectral reconstruction estimates how a vertex's connections are
-distributed across communities. The observed degree supplies their
-exact total, which is not in general preserved by spectral truncation.
-This separation motivates the degree correction in the complete
-procedure. We first explain a spectrum-only construction to make the
-likelihood idea transparent, and then give the degree-augmented
-procedure covered by the theorem. The result is therefore a statement
-about this retained representation and clustering procedure, not a claim that
-ordinary $k$-means or the preliminary uncorrected version satisfies
-the same bound. Section~\ref{sec:oracle-scale} relates the oracle
-error to the sharp testing exponent used by \citet{zhouli},
-including the square-root prefactor, and distinguishes this comparison
-from a classwise minimax statement.
+\paragraph{Scope.}
+For background on detection at bounded expected degree, including
+nonbacktracking methods, see
+\citet{decelle2011,mns2018,massoulie2014,krzakala2013}.
+Exact recovery has been studied through information thresholds,
+efficient algorithms and semidefinite relaxations
+\citep{abh2016,abbesandon2015,hajek2016,aminilevina2018,abbe2018}.
+Our average-risk bound implies exact recovery when
+$nR_{\mathrm{oracle}}\to0$. Throughout, the sampling model is the
+ordinary SBM. The observed degrees correct the reconstructed rows.
+Models that assign degree parameters to individual vertices raise
+additional estimation questions
+\citep{karrer2011,zhao2012,jin2015,gmzz2018}.
 
-\paragraph{Other recovery objectives and model extensions.}
-Misclassification risk is one of several recovery criteria for SBMs.
-Detection transitions were investigated by \citet{decelle2011}, with sharp two-community results by
-\citet{mns2018} and
-\citet{massoulie2014}; nonbacktracking methods provide
-another spectral approach in very sparse networks~\citep{krzakala2013}.
-Exact-recovery thresholds and efficient procedures were studied by
-\citet{abh2016} and \citet{abbesandon2015}, including semidefinite approaches by
-\citet{hajek2016} and \citet{aminilevina2018}. \citet{abbe2018} surveys these
-recovery notions. Our average-risk guarantee concerns a different
-comparison and yields exact recovery when the total oracle error
-vanishes; it does not address detection at bounded expected degree.
+Section~\ref{sec:statements} defines the oracle experiment.
+Section~\ref{sec:algorithm} derives the algorithm from the count
+representation. Section~\ref{sec:main-result} states the theorem and
+outlines the proof. Section~\ref{sec:experiments} compares the
+empirical risks with the oracle and examines finite-sample failures.
 
-Degree heterogeneity is a separate modeling issue. \citet{karrer2011} introduced a degree-corrected blockmodel;
-related consistency, spectral and minimax results include
-\citet{zhao2012}, \citet{jin2015}, and
-\citet{gmzz2018}. In the ordinary SBM studied
-here, preserving observed degrees corrects a reconstruction; it does
-not introduce vertex-specific degree parameters into the sampling model.
+\section{Model and oracle classifier}\label{sec:statements}
 
-Section~\ref{sec:statements} introduces the stochastic block model,
-notation and oracle. Section~\ref{sec:algorithm} describes spectral likelihood-ratio clustering
-and its intuition, starting with the simple spectral construction.
-Section~\ref{sec:main-result} states the theorem, describes its sharp
-error scale and gives an outline of the proof. Section~\ref{sec:experiments}
-compares the empirical risk with the oracle as the graph size increases
-and reports implementation checks and finite-sample failures. The seven
-appendices contain all supporting arguments.
-
-\section{Stochastic Block Model}\label{sec:statements}
-
-Let $z\in[K]^n$ be the community labels and $P=P^\top$ the block
-probability matrix, where $K\ge2$ is fixed. Write
-$n_k=\sum_i\ind{z_i=k}$. The adjacency matrix $A$ is symmetric, has
-zero diagonal, and has independent upper-triangular entries with
+\paragraph{Model.}
+Fix a partition $z\in[K]^n$ with $K\ge2$ fixed. Let
+$n_k=\sum_i\ind{z_i=k}$, let $P=P^\top$ be the $K\times K$
+matrix of connection probabilities, and put $p=\max_{k,\ell}P_{k\ell}$.
+The symmetric adjacency matrix $A$ has zero diagonal and independent
+upper-triangular entries with
 \begin{equation}\label{eq:mean-model}
  A_{ij}\sim\Ber(P_{z_i z_j}),\qquad i<j.
 \end{equation}
-Put $p=\max_{k,\ell\in[K]}P_{k\ell}$. For fixed $\beta\ge1$,
-$\omega>1$, and a fixed positive signal constant, assume
+For fixed $\beta\ge1$, $\omega>1$ and $c>0$ we assume
 \begin{equation}\label{eq:structural}
  n_k\ge\frac{n}{\beta K},\qquad
  0<\frac{p}{\omega}\le P_{k\ell}\le p,\qquad
- \sigma_K(P)\ge c p.
+ \sigma_K(P)\ge c p .
 \end{equation}
-Here $\sigma_K(P)$ is the smallest singular value of the $K$-by-$K$
-matrix $P$. The matrix $P/p$ may vary with $n$. For nonnegative
-quantities, $f\lesssim g$ means $f\le Cg$, $f\gtrsim g$ means
-$g\lesssim f$, and $f\asymp g$ means both. Unless stated otherwise,
-the implicit constants may depend only on fixed $K,\beta,\omega$,
-the fixed positive lower bound on $\sigma_K(P)/p$, the uniform upper
-bound on $np^2$, and the fixed algorithm constants $b_0,c_0$ introduced
-in Section~\ref{restore:algorithm}. They are uniform in $n$, in the
-parameters within this class, and in the number of specified refits.
-Local lemmas state any further dependence on fixed thresholds.
-We retain explicit $c,C$ when their choice or position in a bound
-matters; their values may change between occurrences. Vertex indices
-are $i,j,j'$ and community indices are $k,\ell$, with $r$ used
-when a third community is needed.
-For any label vector $\widehat z$, use the same size convention
+The first two conditions give communities of order $n$ and expected
+degrees of order $np$. The last bounds the smallest singular value
+of $P/p$ away from zero. In particular, distinct rows of $P$ have
+Euclidean distance at least $\sqrt{2}\,cp$. Neither the proportions
+nor $P/p$ need converge.
+
+\paragraph{Loss and notation.}
+For any labels $\widehat z$, write
 $n_k(\widehat z)=\sum_i\ind{\widehat z_i=k}$, so $n_k=n_k(z)$.
 
 The misclassification proportion is
@@ -178,40 +145,42 @@ The misclassification proportion is
      \sum_i\ind{\pi(\widehat z_i)\ne z_i},
 \]
 where $S_K$ is the set of permutations of $[K]$.
-Following the classification-operator organization of \citet{zhouli},
-write the row-classification formula as
+We write $f\lesssim g$ for $f\le Cg$ and $f\asymp g$ when each
+bounds the other up to a constant. Constants may depend on
+$K,\beta,\omega$, the lower bound on $\sigma_K(P)/p$, the upper
+bound on $np^2$ in \cref{restore:sbm-theorem}, and the fixed algorithm
+parameters $b_0,c_0$. They are uniform in $n$, the parameters within
+this class, and the number of refits. Local lemmas specify additional
+dependence on fixed thresholds.
+
+\paragraph{Oracle experiment.}
+Following \citet{zhouli}, define the classification operator
 \begin{equation}\label{eq:sbm-oracle}
  [\mathcal L(A,P,\widehat z)]_i
  =\argmax_{k\in[K]}\sum_{j\ne i}
    \{A_{ij}\log P_{k\widehat z_j}+(1-A_{ij})\log(1-P_{k\widehat z_j})\}.
 \end{equation}
-Enumerate the communities in their fixed tie order, so a tie is won
-by the smallest index. For the raw graph the oracle classifier outputs
-$[\mathcal L(A,P,z)]_i$: it uses the true neighbor labels but not
-$z_i$. An exact global size constraint is not used to infer that label.
+Ties go to the smallest index. For vertex $i$, the oracle uses
+$[\mathcal L(A,P,z)]_i$. It knows $P$ and the labels of all other
+vertices. It never uses a global size constraint to deduce $z_i$.
 
-The oracle experiment depends on the true community, not on which
-vertex in that community is tested. For a representative target in
-community $k$, let $b_{r}$ be its raw count of edges to community
-$r$. Under $\PP_k$, these counts are independent and
+Fix a target of true class $k$. Under its row law $\PP_k$, the
+numbers $b_r$ of neighbors in the true communities are independent,
+with
 \[
- b_{r}\sim\operatorname{Bin}
-       \bigl(n_{r}-\ind{r=k},P_{kr}\bigr),
- \qquad r=1,\ldots,K.
+ b_r\sim\operatorname{Bin}(m_r,P_{kr}),\qquad
+ m_r=n_r-\ind{r=k},\qquad 1\le r\le K .
 \]
-There are $n_k-1$ trials in the target's own community and $n_{r}$
-in every other community. The self-loop is deterministically zero
-under every candidate label and contributes no likelihood term; it
-is not an additional Bernoulli nonedge. For $\ell\ne k$, the exact
-log-likelihood ratio in favor of $k$ against $\ell$ is
-\[
-T_{k\ell}=\sum_{r=1}^K\Bigl[b_{r}\log\frac{P_{kr}}{P_{\ell r}}+(n_{r}-\ind{r=k}-b_{r})\log\frac{1-P_{kr}}{1-P_{\ell r}}\Bigr].
-\]
-For each fixed $k$, all the contrasts $T_{k\ell}$ use the same count
-vector; they are not assumed independent. Different vertices in that
-community give different realizations of this same experiment, so no
-vertex index is needed in its distribution or risk. The average oracle
-error is exactly
+The $m_r$ count the possible neighbors after excluding the target.
+They are the same under every candidate label. The log-likelihood
+ratio in favor of $k$ against $\ell$ is therefore
+\begin{equation}\label{eq:count-oracle}
+ T_{k\ell}=\sum_{r=1}^K
+ \left\{b_r\log\frac{P_{kr}}{P_{\ell r}}
+ +(m_r-b_r)\log\frac{1-P_{kr}}{1-P_{\ell r}}\right\}.
+\end{equation}
+All competitors use the same random count vector. Averaging the
+probability of a wrong decision over the target community gives
 \begin{equation}\label{eq:oracle-risk}
  R_{\mathrm{oracle}}
  =\sum_{k=1}^K\frac{n_k}{n}\,
@@ -221,385 +190,376 @@ error is exactly
      \min_{\ell>k}T_{k\ell}<0
    \right\}.
 \end{equation}
-A minimum over an empty set is $+\infty$. The two inequalities in
-\eqref{eq:oracle-risk} implement the fixed tie rule. This is the same
-average error as $n^{-1}\sum_i\PP\{[\mathcal L(A,P,z)]_i\ne z_i\}$,
-not a new oracle. Section~\ref{sec:oracle-scale}, specifically
-\eqref{eq:oracle-scale-comparison}, relates it to the Chernoff
-information and shows $R_{\mathrm{oracle}}\asymp e^{-I}$ with the
-sharp prefactor included in $I$.
+A minimum over an empty set is $+\infty$. A smaller index wins
+a tie, which explains the different inequalities. Equivalently,
+$R_{\mathrm{oracle}}=n^{-1}\sum_i\PP\{[\mathcal L(A,P,z)]_i\ne z_i\}$.
+
+\paragraph{Example with two communities.}
+Take $P_{11}=P_{22}=u$ and $P_{12}=P_{21}=v$ with $0<v<u<1$.
+The score of community 1 minus that of community 2 is
+\[
+ (b_1-b_2)\log\frac{u(1-v)}{v(1-u)}
+ +(m_1-m_2)\log\frac{1-u}{1-v}.
+\]
+For $u=0.2$, $v=0.1$, $(m_1,m_2)=(49,50)$ and $(b_1,b_2)=(8,5)$,
+the score is $3\log(9/4)+\log(9/8)>0$, so the oracle selects
+community 1. The same calculation uses $2b_1-D_i=3$ in place of
+$b_1-b_2$. The next section replaces the unknown count by a spectral
+estimate and keeps the observed total $D_i$ exact.
 
 \section{Spectral likelihood-ratio clustering}\label{sec:algorithm}
 
-For fixed model parameters and neighbor labels, the log-likelihood ratio
-between two candidate communities depends on the incident block counts
-and community sizes. Replacing raw counts by their spectral reconstructions
-gives a vertexwise likelihood-ratio classifier. Fitting the block
-probabilities and applying this classifier to all vertices updates the
-estimated partition without reading individual edges again. We first
-give the spectrum-only construction; the general procedure then adds
-regularization and exact preservation of the observed row totals.
+A likelihood update takes a partition as input and returns a new
+label for each vertex. We first derive the update using an ordinary
+spectral approximation. We then describe the two changes used in the
+main theorem. We regularize before taking the eigendecomposition,
+and we restore the observed degrees after reconstructing the rows.
 
-\subsection{The spectrum-only construction}\label{sec:simple}
+\subsection{From eigenpairs to a likelihood update}\label{sec:simple}
 
-Retain the $K$ eigenpairs of $A$ with largest absolute eigenvalues and
-form
-\[
- AU=U\Lambda,\qquad U^\top U=I_K,\qquad \widehat A=U\Lambda U^\top.
-\]
-Here $\widehat A$ is the rank-$K$ spectral reconstruction, before
-any degree correction. Eigenvalues are selected by magnitude, so
-informative negative ones are retained. The likelihood and parameter
-fits below always exclude the diagonal. This section uses only
-$(U,\Lambda)$ after the spectral calculation, not the observed
-degree vector.
-
-The vertexwise classifier in \eqref{eq:sbm-oracle} is evaluated at
-its first argument: this section substitutes $\widehat A$ for $A$,
-and Section~\ref{restore:algorithm} substitutes $\widehat A^{\mathrm{c}}$.
-These reconstructions can be signed or asymmetric. Their classification
-criterion is a working likelihood, not an assertion that their entries
-are independent Bernoulli observations. The term \emph{spectral
-likelihood-ratio} refers to comparisons of this criterion, not to an
-exact joint likelihood for the retained eigenpairs.
-
-\subsubsection{Block counts and likelihood-ratio classification}
-
-Using the same first-argument convention, define the block counts by
+\paragraph{Reconstruct the block counts.}
+For any $n\times n$ matrix $M$ and current labels $\widehat z$, set
 \begin{equation}\label{eq:simple-counts}
- b_{i\ell}(A,\widehat z)=\sum_{j\ne i:\widehat z_j=\ell}A_{ij}.
+ b_{i\ell}(M,\widehat z)
+ =\sum_{j\ne i:\widehat z_j=\ell}M_{ij}.
 \end{equation}
-In particular, the spectral counts are computable from the factors:
+For $M=A$ these are observed counts. To approximate them, take the
+$K$ eigenpairs of $A$ of largest absolute eigenvalue and write
+\[
+ AU=U\Lambda,\qquad U^\top U=I_K,\qquad \widehat A=U\Lambda U^\top .
+\]
+Selection by magnitude retains informative negative eigenvalues.
+For community $\ell$, sum the rows of $U$ assigned to it. A single
+inner product then gives
 \begin{equation}\label{eq:simple-factor-counts}
  b_{i\ell}(\widehat A,\widehat z)
- =U_{i\cdot}\Lambda
-       \left(\sum_{j:\widehat z_j=\ell}U_{j\cdot}\right)^\top
-       -\widehat A_{ii}\ind{\widehat z_i=\ell}.
+ = U_{i\cdot}\Lambda
+   \left(\sum_{j:\widehat z_j=\ell}U_{j\cdot}\right)^\top
+   -\widehat A_{ii}\ind{\widehat z_i=\ell}.
 \end{equation}
-The expression uses only the vertex's retained spectral coordinates
-and the sums of those coordinates within the estimated communities.
-Thus changing the current labels changes the block counts through
-these sums, without another eigendecomposition or edge lookup.
-The reconstructed counts need not be integers or nonnegative. Grouping the criterion
-in \eqref{eq:sbm-oracle} by the current labels gives the candidate-$k$
-score
-\begin{equation}\label{eq:simple-score}
- \sum_{\ell=1}^K\left\{
- b_{i\ell}(A,\widehat z)\log P_{k\ell}
- +[n_\ell(\widehat z)-\ind{\widehat z_i=\ell}-b_{i\ell}(A,\widehat z)]
-       \log(1-P_{k\ell})\right\}.
-\end{equation}
-Thus the raw-row oracle, the simple spectral update, and the general
-update below use the same classification operator with different
-matrix and parameter inputs. The full nonedge term is retained.
+The subtraction removes the target itself. A label change requires
+new community sums but no new eigenvectors. The same formula holds
+for any factorization $M=F\Lambda F^\top$ after replacing $U$ by $F$.
 
-The probability fit is just a block average. For this step write
-$b_{i\ell}=b_{i\ell}(\widehat A,\widehat z)$ and compute
+\paragraph{Fit the probabilities.}
+Write $\widehat n_k=n_k(\widehat z)$ and
+$b_{i\ell}=b_{i\ell}(M,\widehat z)$. Average over the ordered pairs
+of distinct vertices in each block pair to get
 \begin{equation}\label{eq:block-average-operator}
  \widehat P_{k\ell}\leftarrow
- \begin{cases}
- \dfrac{\sum_{i:\widehat z_i=k} b_{i\ell}}
-       {n_k(\widehat z)\,n_\ell(\widehat z)},
-       & k\ne\ell,\\[8pt]
- \dfrac{\sum_{i:\widehat z_i=k} b_{ik}}
-       {n_k(\widehat z)\,[n_k(\widehat z)-1]},
-       & k=\ell.
- \end{cases}
+ \frac{\sum_{i:\widehat z_i=k} b_{i\ell}}
+      {\widehat n_k(\widehat n_\ell-\ind{k=\ell})}.
 \end{equation}
-Both cases average the reconstructed counts over community $k$ and
-then divide by the number of possible neighbors. The second excludes
-self-connections. Symmetry of $\widehat A$ makes this fit symmetric. Finally, replace estimates below $n^{-2}$
-by $n^{-2}$ and those above $1/2$ by $1/2$; estimates between these
-bounds are unchanged. These restrictions apply only to $\widehat P$,
-not to the reconstructed counts. A zero denominator invokes the
-fixed fallback below.
+For $M=\widehat A$ the result is symmetric. In this preliminary
+version, restrict each fitted probability to $[n^{-2},1/2]$ by
+moving values outside the interval to the nearer endpoint. This
+gives the constrained Bernoulli maximizer even for a signed block
+total, since the derivative of the objective has the sign of the
+unconstrained block average minus the proposed probability.
 
-\subsubsection{Initialization and iteration}
-
-Normalize each nonzero row of $U$ to unit length; give a zero row a
-fixed unit direction. Select a remaining row having the largest
-number of remaining rows within distance $1/8$, and remove rows within
-distance $1/4$ of it. Repeat for $K$ representatives and assign each
-original row to its nearest representative. All ties are deterministic.
-If fewer than $K$ representatives are available, use a fixed fallback
-partition.
-
-Starting with these labels $\widehat z$, compute $\widehat P$ by
-\eqref{eq:block-average-operator}, apply the stated probability bounds,
-and then update
+\paragraph{Update all labels.}
+Group the terms of \eqref{eq:sbm-oracle} by the current communities.
+For target $i$ the score of candidate $k$ is
+\begin{equation}\label{eq:simple-score}
+ \sum_{\ell=1}^K\left[
+ b_{i\ell}\log\widehat P_{k\ell}
+ +\bigl(\widehat n_\ell-\ind{\widehat z_i=\ell}-b_{i\ell}\bigr)
+          \log(1-\widehat P_{k\ell})\right].
+\end{equation}
+The score includes the contribution of nonedges. Reconstructed
+counts can be real or negative, so we use this expression as a
+working criterion. For each vertex select the largest score, with
+ties resolved as in Section~\ref{sec:statements}. The update is
+simultaneous. For the preliminary version it reads
 \begin{equation}\label{eq:simple-fit}
  \widehat z\leftarrow\mathcal L(\widehat A,\widehat P,\widehat z).
 \end{equation}
-Repeat the probability fit and label update for a specified finite
-positive number of rounds. Label updates are simultaneous, with the
-right-hand side evaluated at the pre-update labels. Empty block-pair
-sets or other undefined operations use the fixed fallback.
-The probability bounds depend only on $n$, so no degree or true
-probability parameter is required. For $n\ge K+1$ the interval is nonempty.
+Every score on the right uses the labels before the update.
 
-The block mean in \eqref{eq:block-average-operator}, after the stated
-probability bounds are applied, maximizes
-its Bernoulli working criterion, including when a reconstructed block
-total is signed.
-This fact does not establish convergence or monotonicity of the
-simultaneous label updates. The spectrum-only procedure illustrates
-the likelihood-ratio construction; \cref{restore:sbm-theorem} applies to the complete procedure next.
+\paragraph{Initialize the partition.}
+Both versions start by normalizing each nonzero row of $U$ to
+unit length. Assign a fixed unit direction to each zero row.
+Among the remaining rows choose one with the most remaining rows
+within Euclidean distance $1/8$. Keep it as a representative and
+remove all rows within distance $1/4$ of it. Repeat until there are
+$K$ representatives, then assign every original row to its nearest
+representative. Fix deterministic rules for all ties. If fewer than
+$K$ representatives are available, a denominator vanishes or any
+other required operation is undefined, return a fixed fallback
+partition. Starting from these labels, alternate the probability
+fit and the simultaneous update for a prescribed positive number
+of rounds.
 
-\subsection{The general degree-plus-spectrum algorithm}
-\label{restore:algorithm}
+\subsection{The degree-augmented algorithm}\label{restore:algorithm}
 
-The general clustering procedure retains raw degrees in addition to
-spectral information. It regularizes high-degree vertices before computing
-$\widehat A$, then corrects the row totals. The block-average fit
-and vertexwise likelihood-ratio classifier are given explicitly below.
-Fix sufficiently large $b_0>0$ and sufficiently small
-$c_0>0$, depending only on the structural class. All choices are
-deterministic, with the same fixed fallback for undefined operations.
-
-\paragraph{Regularized adjacency spectrum.}
-Let
+\paragraph{Regularize the adjacency matrix.}
+A large degree can give a single vertex a disproportionate effect
+on the leading eigenvectors. Let
 \[
- D_i=\sum_jA_{ij},\qquad \bar D=\frac1n\sum_iD_i,
- \qquad \tau=b_0\bar D.
-\]
-The all-zero graph has the fixed output. Otherwise form the diagonal
-matrix
-\[
+ D_i=\sum_jA_{ij},\qquad \bar D=\frac1n\sum_iD_i,\qquad
+ \tau=b_0\bar D,\qquad
  W_i=\begin{cases}
  1,&D_i\le\tau,\\
- \sqrt{\tau/D_i},&D_i>\tau,
+ \sqrt{\tau/D_i},&D_i>\tau .
  \end{cases}
- \qquad W=\diag(W_i),\qquad \widetilde A=WAW.
 \]
-Retain the raw degrees $D_i$ and the $K$ eigenpairs of $\widetilde A$
-with largest absolute eigenvalues:
-\[
- \widetilde AU=U\Lambda,\qquad U^\top U=I_K.
-\]
-The decoder uses only these retained quantities; $\bar D,\tau,W$ are
-recovered from the degrees. Edges between vertices below the threshold
-are unchanged by the cap.
+Choose a sufficiently large fixed $b_0$ and a sufficiently small
+fixed $c_0>0$ for the structural class. The all-zero graph gives the
+fixed fallback. Otherwise $W=\diag(W_i)$ is invertible and
+$\widetilde A=WAW$ satisfies
+$\sum_j\widetilde A_{ij}^2\le W_i^2D_i\le\tau$.
+Thus the cap limits each squared row norm and leaves edges between
+two vertices below the threshold unchanged.
 
-\paragraph{Original-scale spectral reconstruction and degree correction.}
-The eigenpairs here belong to $\widetilde A=WAW$, so
-$U\Lambda U^\top$ is a reconstruction on the regularized scale.
-On the original adjacency scale, set
+From now on $U,\Lambda$ denote the $K$ eigenpairs of
+$\widetilde A$ of largest absolute eigenvalue. Store only
+$(D,U,\Lambda)$, where $D=(D_i)_{i=1}^n$. The vector $D$ determines
+$\tau$ and $W$. To express the approximation on the original scale,
+put
 \[
- \widehat A=W^{-1}U\Lambda U^\top W^{-1}.
+ F=W^{-1}U,\qquad
+ \widehat A=F\Lambda F^\top=W^{-1}U\Lambda U^\top W^{-1}.
 \]
-For $W=I$ this reduces to $\widehat A=U\Lambda U^\top$, exactly
-as in the simple version. Write $\widehat A^{\mathrm{c}}$ for its
-degree-preserving, zero-diagonal correction:
+
+\paragraph{Restore row totals.}
+Even if the cap leaves all edges unchanged, spectral truncation can
+alter the row sums. For each row $i$, distribute its discrepancy
+equally among the $n-1$ off-diagonal entries. With
+$\delta_i=D_i-\sum_{j\ne i}\widehat A_{ij}$, set
 \begin{equation}\label{restore:reconstruction}
- \widehat A^{\mathrm{c}}_{ii}=0,\qquad
- \widehat A^{\mathrm{c}}_{ij}=\widehat A_{ij}
-      +\frac{D_i-\sum_{j'\ne i}\widehat A_{ij'}}{n-1},\quad j\ne i.
+ \widehat A^{\mathrm c}_{ii}=0,\qquad
+ \widehat A^{\mathrm c}_{ij}=\widehat A_{ij}+\frac{\delta_i}{n-1}
+ \quad(j\ne i).
 \end{equation}
-Then $\sum_j\widehat A^{\mathrm{c}}_{ij}=D_i$ exactly. The entries are not clipped;
-$\widehat A^{\mathrm{c}}$ can be signed and asymmetric. An isolated vertex has a
-zero reconstructed row and does not halt classification of other
-vertices. Everything in \eqref{restore:reconstruction} is computed
-from the retained degrees and eigenpairs.
+The corrected matrix may be asymmetric. Its $i$th row sums to $D_i$,
+and an isolated vertex has a zero reconstructed row. In a nonzero
+eigenspace the row of an isolated vertex vanishes, while any
+zero eigenvalue contributes zero to the reconstruction.
 
-For the same labels $\widehat z$, the single count definition
-\eqref{eq:simple-counts} gives
+For computation, first obtain the uncorrected counts by
+\eqref{eq:simple-factor-counts} with $F$ in place of $U$. Then
 \begin{equation}\label{eq:count-bridge}
  \begin{aligned}
- b_{i\ell}(\widehat A^{\mathrm{c}},\widehat z)-b_{i\ell}(\widehat A,\widehat z)
- &=\frac{n_\ell(\widehat z)-\ind{\widehat z_i=\ell}}{n-1}
-     \left(D_i-\sum_{j\ne i}\widehat A_{ij}\right),\\
- \sum_{\ell=1}^K b_{i\ell}(\widehat A^{\mathrm{c}},\widehat z)&=D_i.
+  \delta_i&=D_i-\sum_{\ell=1}^K b_{i\ell}(\widehat A,\widehat z),\\
+  b_{i\ell}(\widehat A^{\mathrm c},\widehat z)
+  &=b_{i\ell}(\widehat A,\widehat z)
+      +\frac{\widehat n_\ell-\ind{\widehat z_i=\ell}}{n-1}\,\delta_i .
  \end{aligned}
 \end{equation}
-At fixed $\widehat z$ and $\widehat P$, the resulting change in the
-candidate-$k$ versus candidate-$\ell$ log-likelihood contrast is
+In the two-community example, suppose the uncorrected counts
+are $7$ and $4$ and the observed degree is $13$. With $49$ and
+$50$ possible neighbors, the corrected counts are
+$7+98/99$ and $4+100/99$. Their sum is exactly $13$ and their
+difference is $3-2/99$. With the same probabilities as before,
+the corrected score is $(3-2/99)\log(9/4)+\log(9/8)>0$, so the
+update still selects community 1.
+
+At fixed labels and fitted probabilities, let
+$w_j=\log\{\widehat P_{k\widehat z_j}(1-\widehat P_{\ell\widehat z_j})/
+[\widehat P_{\ell\widehat z_j}(1-\widehat P_{k\widehat z_j})]\}$.
+By \eqref{restore:reconstruction} the change in the score for $k$
+relative to $\ell$ is
 \begin{equation}\label{eq:score-bridge}
- \left(D_i-\sum_{j\ne i}\widehat A_{ij}\right)
- \frac1{n-1}\sum_{j\ne i}
- \log\frac{\widehat P_{k\widehat z_j}(1-\widehat P_{\ell \widehat z_j})}
-               {\widehat P_{\ell \widehat z_j}(1-\widehat P_{k\widehat z_j})}.
+ \sum_{j\ne i}(\widehat A^{\mathrm c}_{ij}-\widehat A_{ij})w_j
+ =\delta_i\,\bar w_{-i},\qquad
+ \bar w_{-i}=\frac{1}{n-1}\sum_{j\ne i}w_j .
 \end{equation}
-This is an identity for one update at fixed inputs, not for the final
-outputs of two differently fitted procedures. An inactive cap does
-not make the degree correction vanish.
+Thus the degree supplies the constant part of the contrast exactly.
+Only the centered weights $w_j-\bar w_{-i}$ require spectral
+approximation. This identity will also determine the perturbation
+in the proof.
 
-\paragraph{Initialization, fitting, and classification.}
-Apply the radius-count initialization of Section~\ref{sec:simple} to
-this $U$. It uses $O(Kn^2)$ distance comparisons. Given current labels
-$\widehat z$, recompute $b_{i\ell}=b_{i\ell}(\widehat A^{\mathrm{c}},\widehat z)$
-and form the block averages in \eqref{eq:block-average-operator}.
-Before applying any probability bounds, average the two directions:
+\subsubsection*{Algorithm 1. Spectral likelihood-ratio clustering}
+Given $A$, $K$ and the constants $b_0,c_0$, proceed as follows.
+\begin{enumerate}[label=\arabic*.,leftmargin=1.8em]
+\item Compute the degrees and the $K$ leading eigenpairs in absolute
+value of $WAW$. Retain $(D,U,\Lambda)$ and form $F=W^{-1}U$.
+\item Initialize $\widehat z$ from the normalized rows of $U$ by
+the radius rule in Section~\ref{sec:simple}.
+\item Compute the corrected counts in \eqref{eq:count-bridge}.
+Use them in \eqref{eq:block-average-operator}, then average the two
+directions of each block pair by setting
 \begin{equation}\label{eq:block-fit}
- \widehat P\leftarrow\frac{\widehat P+\widehat P^\top}{2}.
+ \widehat P\leftarrow(\widehat P+\widehat P^\top)/2.
 \end{equation}
-This is needed because $\widehat A^{\mathrm{c}}$ can be asymmetric.
-Then replace estimates below $c_0\bar D/n$ by $c_0\bar D/n$ and
-those above $1/2$ by $1/2$. The simple version's lower bound $n^{-2}$
-is not used here. Only $\widehat P$ is symmetrized and restricted;
-$\widehat A^{\mathrm{c}}$, its degree sums, and its classification
-rows remain unchanged.
-Update all labels simultaneously by
+Restrict each resulting probability to $[c_0\bar D/n,1/2]$.
+The count estimates themselves remain unchanged.
+\item Use the corrected counts in \eqref{eq:simple-score} and update
+all labels simultaneously according to
 \begin{equation}\label{eq:fitted-row-score}
- \widehat z\leftarrow\mathcal L(\widehat A^{\mathrm{c}},\widehat P,\widehat z).
+ \widehat z\leftarrow
+ \mathcal L(\widehat A^{\mathrm c},\widehat P,\widehat z).
 \end{equation}
-These are precisely the symmetric Bernoulli block fit and the full
-edge-and-nonedge row likelihood. There is no target degree parameter
-to profile in this ordinary SBM algorithm. Empty groups, empty pair
-sets, or undefined operations use the fixed fallback.
+Return the updated labels or repeat steps 3 and 4.
+\end{enumerate}
+At least one fit and update must be completed. The deterministic
+tie and fallback conventions of Section~\ref{sec:simple} apply
+throughout. Symmetrizing the probability fit gives equal weight
+to the two directions, which have the same number of ordered
+pairs. Symmetrizing the reconstructed matrix itself could change
+the row totals.
 
-Perform at least one completed fit and label update. Any finite number
-of these hard refits is permitted, including finite data-dependent
-stopping. The proof shows that the required operations are well-defined
-on its aggregate event. No true labels, true parameters, or
-leave-one-out eigensystems are algorithm inputs.
+\paragraph{Computation.}
+The radius rule uses $O(Kn^2)$ distance comparisons. During a refit,
+the community sums of $F$ form a $K\times K$ matrix. Multiplying
+by $F\Lambda$ gives all counts before the diagonal subtraction in
+$O(nK^2)$ arithmetic. The correction and block averages cost
+$O(nK+K^2)$, and the $K$ scores at each vertex cost $O(nK^2)$
+in total. Thus refitting needs $O(nK+K^2)$ storage and no dense
+$n\times n$ reconstruction. These costs exclude the initial
+eigendecomposition.
 
 \section{Main theorem and proof outline}\label{sec:main-result}
 
-The theorem concerns the complete spectral likelihood-ratio clustering
-procedure of Section~\ref{restore:algorithm}, including its original-degree
-correction. The spectrum-only construction in Section~\ref{sec:simple}
-explains the likelihood-ratio principle; it is not assigned the complete
-procedure's guarantee.
-The model, oracle and estimator have now all been specified.
+The guarantee concerns Algorithm~1, including both degree regularization
+and the correction in \eqref{restore:reconstruction}. It applies to the
+labels obtained after the first likelihood update and all subsequent
+updates.
 
 \begin{theorem}\label{restore:sbm-theorem}
-Under \eqref{eq:mean-model}--\eqref{eq:structural}, suppose
+Suppose \eqref{eq:mean-model} and \eqref{eq:structural} hold with fixed
+$K,\beta,\omega,c$. Assume further that
 \[
  np\longrightarrow\infty,\qquad np^2\le C_1<\infty.
 \]
-For sufficiently large fixed \(b_0\) and sufficiently small fixed
-\(c_0>0\), the algorithm in
-\cref{restore:algorithm}, after any finite positive number of the
-specified likelihood updates, satisfies
+For sufficiently large fixed $b_0$ and sufficiently small fixed $c_0>0$,
+the output $\widehat z$ of Algorithm~1 in Section~\ref{restore:algorithm}
+satisfies, for all sufficiently large $n$,
 \begin{equation}\label{eq:target}
- \E\Mis(\widehat z,z)\lesssim R_{\mathrm{oracle}}
+ \E\Mis(\widehat z,z)\le C R_{\mathrm{oracle}} .
 \end{equation}
-for all sufficiently large \(n\). The same bound holds for finite
-data-dependent stopping. The implicit constant has only the fixed
-dependencies specified in Section~\ref{sec:statements}; in particular,
-it is independent of \(n\) and of the number of refits.
+The same $C$ works for any positive finite number of updates,
+including a finite data-dependent stopping rule. It depends only
+on the fixed bounds and algorithm parameters in
+Section~\ref{sec:statements}.
 \end{theorem}
 
-The result permits $np=\log\log n$ and arbitrarily slower
-divergence. It does not impose $np\ge c\log n$, a planted partition,
-or equal expected degrees. It retains the probability-comparability
-and signal conditions in \eqref{eq:structural}, as well as the upper
-bound on $np^2$. Thus it is not a statement for arbitrary zero
-block probabilities or vanishing relative signal separation.
-The risk ratio is bounded, not asserted to tend to one. Since a
-nonzero misclassification proportion is at least $1/n$, exact
-recovery follows whenever $nR_{\mathrm{oracle}}\to0$.
-
-
-\subsection{The sharp oracle scale and its interpretation}\label{sec:oracle-scale}
-
-For the community-level contrast $T_{k\ell}$, define the adjusted
-Chernoff information using the full community sizes:
+The lower condition permits $np=\log\log n$ or any slower divergence.
+The upper condition implies $p\to0$ and also ensures that the
+fluctuations in estimated block totals can be controlled at the
+oracle error scale. The proof explains this second role in
+Appendix~\ref{sec:high-range}. Since $n\Mis$ is integer-valued,
 \[
- I_{k\ell}=-\min_{0\le\alpha\le1}\sum_{r=1}^K n_{r}
- \log\!\left[P_{kr}^{1-\alpha}P_{\ell r}^\alpha
- +(1-P_{kr})^{1-\alpha}(1-P_{\ell r})^\alpha\right]
- +\frac12\log(np).
+ \PP\{\Mis(\widehat z,z)>0\}\le CnR_{\mathrm{oracle}} .
 \]
-Put $I=\min_{k\ne\ell}I_{k\ell}$. Following the sharp testing scale
-in \citet{zhouli}, the added logarithm includes the square-root
-prefactor in the exponent. We use $n_{r}$ rather than
-$n_{r}-\ind{r=k}$ only in this information expression;
-$T_{k\ell}$ and the oracle risk in \eqref{eq:oracle-risk} remain exact.
-Adding the single missing Bernoulli factor increases the exact adjusted
-Chernoff information by an amount between zero and
-$-\log(1-p)=O(p)$, as shown in Appendix~\ref{sec:sharp}.
-Thus $e^{-I_{k\ell}}$ is a risk scale, not an exact probability, and
-this simplification changes that scale by at most a fixed factor.
-The full-size expression satisfies $I_{k\ell}=I_{\ell k}$ by
-replacing $\alpha$ with $1-\alpha$; the exact directional risks need
-not be equal.
+In particular, $nR_{\mathrm{oracle}}\to0$ suffices for exact recovery.
 
-Under the fixed structural assumptions and $np\to\infty$,
-Appendix~\ref{sec:sharp} proves, uniformly over $k\ne\ell$ and
-bounded $x$,
+\subsection{The sharp oracle scale}\label{sec:oracle-scale}
+
+Throughout this subsection we assume all the hypotheses of
+\cref{restore:sbm-theorem}, in particular $np^2\le C_1$.
+For a pair of communities define the full-size Chernoff information
+$D_{k\ell}$ and its minimum $D_*$ by
+\begin{align}
+ D_{k\ell}
+ &=-\min_{0\le\alpha\le1}
+ \sum_{r=1}^K n_r\log\!\left[
+ P_{kr}^{1-\alpha}P_{\ell r}^{\alpha}+
+ (1-P_{kr})^{1-\alpha}(1-P_{\ell r})^{\alpha}\right],
+ \label{eq:full-chernoff}\\
+ D_*&=\min_{k\ne\ell}D_{k\ell}.\notag
+\end{align}
+It is convenient to include the testing prefactor in an adjusted
+exponent. Following \citet{zhouli}, put
+\[
+ I_{k\ell}=D_{k\ell}+\tfrac12\log(np),\qquad
+ I=\min_{k\ne\ell}I_{k\ell}=D_*+\tfrac12\log(np).
+\]
+The full sizes $n_r$ make $D_{k\ell}=D_{\ell k}$ by replacing
+$\alpha$ by $1-\alpha$. The actual test \eqref{eq:count-oracle}
+uses $m_r=n_r-\ind{r=k}$. Restoring the omitted factor changes
+the information by at most $-\log(1-p)=O(p)$. We always tilt the
+actual row law, which excludes the target.
+
+Appendix~\ref{sec:sharp} proves, uniformly over pairs and bounded $x$,
 \[
  \PP_k(T_{k\ell}<x)\asymp
- \PP_k(T_{k\ell}\le x)\asymp e^{-I_{k\ell}}.
+ \PP_k(T_{k\ell}\le x)\asymp e^{-I_{k\ell}} .
 \]
-A strict defeat by any competitor forces an oracle error, and an
-oracle error entails a non-strict defeat by some competitor. For
-fixed $K$, \eqref{eq:oracle-risk} therefore gives
+If any competitor scores strictly higher than the true class,
+the oracle makes an error. Conversely, an error requires at least
+one competitor to match or exceed the true score. Thus for fixed $K$,
 \begin{equation}\label{eq:oracle-scale-comparison}
- \begin{aligned}
  R_{\mathrm{oracle}}
- &\asymp\sum_{k=1}^K\frac{n_k}{n}
-              \sum_{\ell\ne k}\PP_k(T_{k\ell}\le0)\\
- &\asymp\sum_{k=1}^K\frac{n_k}{n}
-              \sum_{\ell\ne k}e^{-I_{k\ell}}
- \asymp e^{-I}.
- \end{aligned}
+ \asymp\sum_{k=1}^K\frac{n_k}{n}\sum_{\ell\ne k}e^{-I_{k\ell}}
+ \asymp e^{-I}
+ =\frac{e^{-D_*}}{\sqrt{np}} .
 \end{equation}
-For the final comparison, a pair attaining $I$ has weight at least
-$1/(\beta K)$, whereas the total weight of all pairs is $K-1$.
-No equality of the pairwise exponents, and no independence of the
-competing contrasts, is needed. The main conclusion can thus be written
-\[
- \E\Mis(\widehat z,z)\lesssim R_{\mathrm{oracle}}\asymp e^{-I}.
-\]
-Here $I$ is a sharp error exponent, not the unmodified Chernoff
-information or an exact negative log risk. The proof always tilts the
-actual self-excluded row law. Its exact exponent can be replaced by
-$I_{k\ell}$ in constant-factor bounds, but not in exact
-change-of-measure identities without the one-coordinate correction.
+A minimizing pair receives weight at least $1/(\beta K)$, and the
+total weight over pairs is $K-1$. This explains the second comparison
+without assuming independence between the competing scores.
 
-A minimax lower bound is a statement about the worst-case risk over
-a specified parameter class, as in
-\citep{zhangzhou2016,zhouli,zhouamini2020}. Where such a lower bound
-matches this sharp scale on the same class, a uniform oracle upper
-bound yields minimax-rate optimality. That reasoning does not give
-a pointwise lower bound for this estimator at every parameter value.
-Accordingly, the theorem retains the upper inequality for the
-algorithmic risk; the two-sided comparison above is for the oracle.
+Theorem~\ref{restore:sbm-theorem} gives a one-sided bound for the
+algorithm. The risk ratio can exceed one. A minimax conclusion would
+additionally require a matching lower bound on the same parameter
+class, as in the local testing arguments of
+\citet{zhangzhou2016,zhouli,zhouamini2020}.
 
-\subsection{Outline of the proof}\label{sec:proof-strategy}
+\subsection{How the proof works}\label{sec:proof-strategy}
 
-\paragraph{Initialization and fitted likelihoods.}
-Aggregate regularized spectral estimates give an initial partition
-with $\Mis(\widehat z,z)\lesssim (np)^{-1}$. The block-fit analysis keeps its
-dependence on the current error explicit: for sufficiently accurate current labels on the aggregate event,
+Write $d=np$ in this outline. The proof reduces an error by the
+fitted classifier to a perturbed oracle test for one vertex. The
+order of this reduction matters because the same graph determines
+both the fitted parameters and the row being classified.
+
+\paragraph{1. Control all fits on a single event.}
+The spectral estimates of Appendix~\ref{sec:sparse-extension} give
+$\Mis(\widehat z,z)\lesssim 1/d$ at initialization. For any sufficiently
+accurate input partition with error $e$, Appendix~\ref{restore:fit}
+proves
 \[
  \max_{k,\ell}|\widehat P_{k\ell}-P_{k\ell}|
- \lesssim n^{-1}+p\Mis(\widehat z,z).
+ \lesssim n^{-1}+pe,\qquad
+ |\text{score error}|\lesssim 1+de .
 \]
-At a locally regular target, replacing the fitted parameters and
-neighbor labels by their true values changes a reconstructed-row
-likelihood contrast by $O(1+np\Mis(\widehat z,z))$. The initializer
-and all specified refits share one fixed $O((np)^{-1})$ error bound,
-making this score cost
-bounded uniformly over all iterates. Appendix~\ref{restore:fit}
-proves these statements, with one common label matching.
+The score error is the change in a pairwise contrast due to fitting.
+The bound holds at targets satisfying the local degree and
+row conditions in \eqref{restore:fit-local-row}. Every update stays
+within the same $C/d$ error bound. Thus replacing estimated
+parameters and labels by their true values costs only $O(1)$ in
+the score, uniformly over the entire sequence of fits.
 
-\paragraph{From a reconstructed score to independent incident edges.}
-The full-graph eigenvectors depend on the row being classified.
-For analysis only, remove the tested vertex and recompute the training
-representation. A local leave-one-out comparison expresses the actual
-reconstructed score as a linear statistic of the independent incident
-edges, with coefficients determined by the deleted graph, plus a
-bounded remainder. At the oracle tilt, projection identities bound
-both the mean error and the quadratic mass of the coefficient
-perturbation. No deleted graph or additional eigensystem is computed
-by the algorithm. These are the roles of Appendices~\ref{restore:loo}
-and~\ref{sec:probability}.
+\paragraph{2. Isolate the tested row.}
+Fix a target $i$ of community $k$ and a competitor $\ell$.
+The eigenvalue equation $WAWU=U\Lambda$ gives
+$\widehat A=A(WUU^\top W^{-1})$. In the proof only, delete $i$
+and recompute the weights $W_B$ and eigenvectors $U_B$ from
+$B=A_{-i,-i}$. For the true log-odds vector $w=w_{k\ell,-i}$
+and its coordinate average $\bar w$, put
+\[
+ H_B=W_BU_BU_B^\top W_B^{-1},\qquad
+ \varepsilon=(H_B-I)(w-\bar w\one).
+\]
+The centering comes from \eqref{eq:score-bridge}.
+Appendix~\ref{restore:loo} shows that, outside the local exceptions,
+an error against $\ell$ requires
+\[
+ T_{k\ell}+\sum_{j\ne i}A_{ij}\varepsilon_j\le C.
+\]
+The bound holds deterministically on the good event. We can now drop
+the restrictions involving the full graph and condition on $B$ alone.
+The remaining coefficients are fixed and the incident edges are
+independent.
 
-\paragraph{Sharp risk without a logarithmic degree floor.}
-Uniform control of every spectral row would be unnecessarily strong
-for average misclassification risk. Instead, the truncated-row bound
-in Appendix~\ref{restore:tail-section} controls the expected mass of
-exceptional coefficients, and the tested row pays for them only when
-it actually encounters them. The sharp likelihood comparison in
-Appendix~\ref{sec:sharp} retains the prefactor already included in
-$I$. The polynomial and exponential aggregate bounds in
-Appendices~\ref{sec:sparse-extension} and~\ref{sec:high-range} cover
-complementary degree ranges; their combination is not a logarithmic
-lower-degree assumption. Averaging the local bounds and paying the
-exceptional events at the oracle scale completes the theorem.
+\paragraph{3. Bound the probability near the decision boundary.}
+Under the oracle Chernoff tilt let $r_j$ be the probability of
+an edge from $i$ to $j$. Weighted orthogonality gives
+\[
+ \left|\sum_{j\ne i}r_j\varepsilon_j\right|\lesssim1,\qquad
+ \sum_{j\ne i}r_j\varepsilon_j^2\lesssim1.
+\]
+These two bounds control the change in the log moment generating
+function for bounded coefficients. A second tilt and a local
+Berry--Esseen bound retain the factor $d^{-1/2}$
+(Appendix~\ref{sec:sharp}).
 
-All seven proof appendices remain part of this ordinary-SBM article.
-No degree-corrected-SBM extension or companion note is needed for its
-main theorem.
+\paragraph{4. Account for exceptional rows.}
+A large coefficient matters only when its incident edge is present.
+Appendix~\ref{restore:tail-section} bounds the expected number of
+large spectral rows. Multiplying this count by $p$ controls the
+probability of hitting one. The same estimates control exceptional
+targets on average. For $d$ at most a fixed multiple of $\log n$,
+a sufficiently small polynomial failure probability for the global
+spectral event suffices. Above that range, Appendix~\ref{sec:high-range}
+provides exponential accuracy. Appendix~\ref{sec:probability} combines
+these estimates and averages over the target vertices.

@@ -1,20 +1,18 @@
 # Rate-Optimal Spectral Likelihood-Ratio Clustering in Stochastic Block Models
 
-**Zhixin Zhou — October 28, 2026 — manuscript revision v21**
+**Zhixin Zhou · Revision v22 · December 12, 2026**
 
-The current ordinary-SBM TeX manuscript is in [paper/sbm](paper/sbm/README.md). Its entry point is [paper/sbm/main.tex](paper/sbm/main.tex). This research branch contains the v21 manuscript synchronized from the conversation source archive on October 29, 2026.
+[Read the paper](paper/sbm/main.pdf) · [Download the source package](paper/sbm/spectral-lrt-v22-source.zip) · [Browse the TeX files](paper/sbm/README.md)
 
-The upload preserves the agreed title, simple-first exposition, complete degree-plus-spectrum algorithm, oracle-risk theorem, seven proof appendices, 35-reference bibliography, and Section 5 experiments. It is a repository synchronization, not a new mathematical or experimental revision.
+The paper asks how accurately we can classify vertices after discarding the adjacency matrix and keeping only the raw degrees and a regularized eigensystem. Section 2 works through a two-community likelihood ratio. Section 3 uses the same example to show how the degree correction changes the counts and the final decision. Section 4 states the oracle bound and explains its proof.
 
-## Build the current manuscript
+To build the manuscript from the repository, run
 
 ```sh
 cd paper/sbm
 sh build.sh
 ```
 
-The build script generates the risk-ratio figure from the saved original simulation summary if needed, then runs PDFLaTeX. It uses the included `main.bbl` when BibTeX is unavailable. Figure generation needs Python, pandas and matplotlib; it does not run the experiments again.
+The [earlier manuscript](paper/current/main.pdf) analyzes a different decoding procedure. Its [source package](paper/current/latex-source.zip) includes the fitted-profile assumption and proof correction in Lemma B.1. The two manuscripts use different oracle definitions and parameter ranges.
 
-**The pre-existing PDF and source ZIP under `paper/sbm` are historical compiled artifacts and were not replaced by this TeX synchronization.** Use the v21 PDF/source ZIP provided in the conversation, or compile the current TeX. Do not identify those older repository binaries with the current manuscript.
-
-Companion notes, older manuscript snapshots, and unrelated experiment directories are retained unchanged. The separate `main` branch is not modified by this research-branch synchronization.
+Earlier dated archives and the files named `sbm_spectral_likelihood.pdf` and `sbm_spectral_likelihood_source.zip` are historical snapshots. Use the links above for v22.

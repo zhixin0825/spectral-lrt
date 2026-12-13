@@ -1,23 +1,23 @@
 \section{Completion of the oracle-risk bound}
 \label{sec:probability}
 
-The final step uses a deleted graph only as a proof device. The
-implemented procedure retains one full-graph eigensystem.
-For each target $i$, put $B=A_{-i,-i}$ and recompute its degrees,
-cap threshold, weights and projection $H_B$. Throughout this section, all constants
-are uniform over the fixed structural class.
+Fix a target vertex $i$ with $z_i=k$ and a competitor $\ell\ne k$.
+For the proof, recompute the degrees, cap and projection $H_B$ from
+$B=A_{-i,-i}$. Conditional on $B$, the incident edges $(A_{ij})_{j\ne i}$
+are independent Bernoulli variables with probabilities $P_{kz_j}$.
+We first control the mean and second moment of the projection error
+under the oracle tilt.
 
-\begin{lemma}[Ordinary Bernoulli tilted cancellation]
+\begin{lemma}[Cancellation under the Bernoulli oracle tilt]
 \label{lem:sbm-floor-cancellation}
-Let $w$ be a true block-constant Bernoulli log-odds vector on the
-deleted graph and put
+Let $w=w_{k\ell,-i}$ be the log-odds vector in \eqref{eq:sbm-weights}
+with coordinate $i$ removed. Put
 \[
- f=w-\bar w\one,\qquad \varepsilon=(H_B-I)f,
- \qquad \bar w=(n-1)^{-1}\one^\top w.
+ \bar w=(n-1)^{-1}\one^\top w,\qquad
+ f=w-\bar w\one,\qquad \varepsilon=(H_B-I)f.
 \]
-On the deleted aggregate event, under the exact Chernoff tilt of
-the raw-row oracle contrast, its Bernoulli probabilities $r_j$
-satisfy
+Let $r_j$ be the success probabilities under the optimizing tilt of
+\eqref{eq:sbm-information}. On the aggregate event for $B$,
 \begin{equation}\label{eq:sbm-floor-tilt}
  \left|\sum_{j\ne i}r_j\varepsilon_j\right|\le C,
  \qquad \sum_{j\ne i}r_j\varepsilon_j^2\le C.
@@ -25,151 +25,167 @@ satisfy
 \end{lemma}
 
 \begin{proof}
-The tilted probabilities $r_j$ are constant within each true block
-and satisfy $r_j\le Cp$. Write $\tau$ and $G$ for the threshold
-and diagonal matrix recomputed from $B$. Since $r$ is block constant with $\norm r_\infty\le Cp$,
-weighted orthogonality gives directly
+Use $\tau$ and $G$ for the threshold and diagonal weights of $B$.
+The vectors $r$ and $f$ are constant within each true block, with
+$\norm r_\infty\le Cp$ and $\norm f_\infty\le C$. The projection
+$H_B$ is orthogonal in the inner product $\langle u,v\rangle_G=u^\top Gv$.
+Thus $H_Br$ is orthogonal to $\varepsilon=-(I-H_B)f$ in this inner
+product. Splitting $\tau I=G+(\tau I-G)$ gives
 \[
  r^\top\varepsilon
  =-\frac1\tau\big\langle(I-H_B)r,(I-H_B)f\big\rangle_G
        +\frac1\tau r^\top(\tau I-G)\varepsilon.
 \]
-The residual bounds give
+By \eqref{eq:floor-weighted-errors},
 $\norm{(I-H_B)r}_G\le Cp\sqrt n$ and
-$\norm{(I-H_B)f}_G\le C\sqrt n$.
-Also $\sum_j(G_j-\tau)^2/G_j\le Cn$, so
+$\norm{\varepsilon}_G\le C\sqrt n$. For the second term,
+\eqref{eq:floor-degree-energy} gives
 \[
- \norm{G^{-1/2}(\tau I-G)r}_2\le Cp\sqrt n,
- \qquad \norm\varepsilon_G\le C\sqrt n.
+ \norm{G^{-1/2}(\tau I-G)r}_2^2
+ \le C p^2\sum_{j\ne i}\frac{(G_j-\tau)^2}{G_j}
+ \le C p^2 n.
 \]
-Dividing either product by $\tau\asymp np$ gives $O(1)$.
-This proves the first bound. Since $r_j\le Cp$ and
-$\norm\varepsilon_2^2\le \frac{C}{p}$, the second bound follows as well.
-The deterministic nonedge intercept remains in the oracle score
-and is not absorbed into this cancellation.
-When the cap is inactive on the deleted graph, $G=\tau I$ and
-$H_B=\Pi_B=U_BU_B^\top$. The second term vanishes, leaving the
-ordinary Euclidean adjacency identity
-\[
- r^\top\varepsilon
- =-\big\langle(I-\Pi_B)r,(I-\Pi_B)f\big\rangle.
-\]
+Cauchy--Schwarz bounds each term by $Cpn/\tau=O(1)$.
+Finally, $\sum_{j\ne i}r_j\varepsilon_j^2
+\le Cp\norm{\varepsilon}_2^2\le C$ by \eqref{eq:floor-weighted-errors}.
 \end{proof}
 
 \begin{proof}[Proof of \cref{restore:sbm-theorem}]
-Fix $A_0>0$. First consider ${np}\le A_0\log n$, with ${np}\to\infty$.
-Let $\mathcal E$ collect the aggregate conditions
+We first specify the events used in the deterministic score comparison.
+We then bound the probability of the resulting row event conditional
+on the deleted graph.
+
+\medskip\noindent\textbf{Aggregate events.}
+Let $\mathcal E$ require the bounds
 \eqref{restore:fit-geometry-one}--\eqref{restore:fit-block-event},
-two-sided total degree, and their recomputed versions after deletion
-of at most three vertices. For each prescribed fixed $r>0$,
-\cref{prop:sparse-floor} gives these geometric conditions with
-failure probability at most $C_rn^{-r}$, by increasing its
-probability parameter to cover the polynomial number of minors.
-For any true block total, independent-edge Bernstein gives
+the two-sided total-degree bounds and the spectral bounds of
+\cref{prop:sparse-floor} on the full graph and all graphs obtained by
+deleting at most three vertices. Let $\mathcal E_i$ require the
+corresponding bounds for $B$ and its further deletions of at most two
+vertices. The latter event is measurable with respect to $B$.
+
+Fix $A_0>0$. When $np\le A_0\log n$, \cref{prop:sparse-floor}
+gives the geometric bounds with any prescribed polynomial accuracy.
+For each true block total, Bernstein's inequality gives
 \[
- \PP\{|[Z^\top(A-{ZPZ^\top})Z]_{k\ell}|>Ln\}
- \le2\exp\{-cL^2n/({np}+L)\}.
+ \PP\!\left\{\left|[Z^\top(A-ZPZ^\top)Z]_{k\ell}\right|>Ln\right\}
+ \le 2\exp\{-cL^2n/(np+L)\}.
 \]
-In the present range this is smaller than any fixed inverse power
-of $n$, as is the total-degree failure. The same holds for the
-required minors. For a target $i$, define $\mathcal E_i$ using
-only its deleted graph and its further deletions. Then
+Here the independent upper-triangular edges have coefficients at most
+two, and the missing diagonal contributes $O(np)=o(n)$. The right
+side is smaller than any fixed inverse power of $n$ in this range.
+The same estimates hold on the required minors. Increasing the
+probability parameter before taking the union over $O(n^3)$ minors
+gives, for any fixed $r>0$,
 \begin{equation}\label{eq:sbm-geometry-payment}
  \PP(\mathcal E^c)+\frac1n\sum_i\PP(\mathcal E_i^c)
  \le C_rn^{-r}.
 \end{equation}
+When $np>A_0\log n$, \cref{restore:high-aggregate} bounds the same
+left side by $C_{s'}e^{-s'np}$ for any fixed $s'>0$.
+The proof of \cref{restore:tail-energy-lemma} bounds the row
+innovations before restricting to the aggregate event, so its estimates
+apply in both ranges.
 
+\medskip\noindent\textbf{Local exceptions.}
+Fix $s>0$. For the deleted graph define
+\[
+ J_i(B)=\{j\ne i:\sqrt{n-1}\norm{(U_B)_{j\cdot}}_2>R\}.
+\]
+Outside $\mathcal E_i$ we may set $J_i(B)=\varnothing$ and
+$H_B=0$. On $\mathcal E_i$, the deleted weights satisfy $\Delta_j\ge cnp$.
+Every $j$ outside $J_i(B)$ thus satisfies the row bound in
+\eqref{restore:loo-hit} with a constant multiple of $R$. Conditioning
+on $B$ and applying \eqref{eq:large-row-count} to the deleted graph gives
+\[
+ \begin{aligned}
+ \PP\{\mathcal E_i,\ \exists j\in J_i(B)\colon A_{ij}=1\}
+ &\le \E\!\left[\ind{\mathcal E_i}
+                      \sum_{j\in J_i(B)}P_{kz_j}\right]\\
+ &\le p\,\E[\ind{\mathcal E_i}|J_i(B)|]
+ \le Cnp\,e^{-c np\log R}.
+ \end{aligned}
+\]
+Choosing $R$ sufficiently large makes this at most $C_se^{-snp}$.
+Let $\mathcal A_i$ be the event that the incident row avoids $J_i(B)$
+and the target satisfies \eqref{restore:fit-local-row}. A Chernoff
+bound for $D_i$ gives the same exponential estimate for
+$D_i>L_Dnp$ with $L_D$ sufficiently large. For this choice of $L_D$,
+\cref{restore:tail-target-corollary} controls the remaining spectral
+row exception in the average over targets. Taking $L_U$ sufficiently
+large therefore gives
+\[
+ \frac1n\sum_i\PP(\mathcal E\cap\mathcal E_i\cap\mathcal A_i^c)
+ \le C_s e^{-snp}.
+\]
+
+\medskip\noindent\textbf{A common error event for all refits.}
 On $\mathcal E$, \cref{restore:fit-initializer,restore:fit-invariant}
-give the initializer and every subsequent iterate the same bound
-$\Mis(\widehat z,z)\le C/(np)$. At target
-$i$ impose only $D_i\le L_D{np}$, its local spectral-row condition
-\eqref{restore:fit-local-row}, and the requirement that the
-incident row hits no exceptional deleted spectral row. By
-\cref{restore:tail-energy-lemma,restore:tail-hit-corollary,restore:tail-target-corollary},
-the average probability cost of these spectral exceptions is at
-most $C_se^{-s{np}}$ for any prescribed fixed $s$, on choosing fixed
-thresholds sufficiently large. Indeed, $G_j\ge\tau\asymp {np}$ gives
-\eqref{restore:loo-hit} outside a deleted exceptional set
-$\{j:\sqrt n\norm{(U_B)_{j\cdot}}_2>R\}$, whose expected hit
-mass is controlled by \eqref{restore:tail-coefficient-count}.
-The degree tail has the same bound by the single-row Bernoulli
-Chernoff inequality. Polynomial factors in ${np}$ are absorbed by
-first choosing a larger exponential rate. These are averages of
-target probabilities, without a union over all tested vertices.
-
-On the resulting local events, the deterministic fitted-score
-bound and \cref{restore:loo-corrected} imply that an aligned error
-at $i$ requires, for some $\ell\ne k=z_i$,
+give the initializer and every subsequent iterate a common label
+matching and a misclassification bound $C/(np)$. Hence the score
+remainder $O(1+np\Mis)$ is bounded by the same constant at every
+update. Let $F_i$ be the event that at least one update misclassifies
+$i$ under this matching. On $\mathcal E\cap\mathcal E_i\cap\mathcal A_i$,
+\eqref{restore:fit-canonical-error} and \cref{restore:loo-corrected}
+imply that $F_i$ requires, for some $\ell\ne k$,
 \begin{equation}\label{eq:sbm-independent-score}
- T_{k\ell}+\sum_{j\ne i}A_{ij}\varepsilon_j\le C,
+ S_{i\ell}:=T_{k\ell}+\sum_{j\ne i}A_{ij}\varepsilon_j\le C,
  \qquad \varepsilon=(H_B-I)(w_{k\ell,-i}-\bar w_{k\ell,-i}\one).
 \end{equation}
-Here $T_{k\ell}$ is realized from this target's actual row, with its
-full nonedge term and $n_k-1$ own-community trials. Its unconditional
-law is the community-$k$ law defined in Section~\ref{sec:statements};
-no independent substitute is introduced. The coefficients $\varepsilon$
-are measurable from $B$ and independent of $(A_{ij})_{j\ne i}$. To apply the probability
-bound, first use this deterministic inclusion, then drop the
-full-graph event and condition only on $B$ on $\mathcal E_i$.
-No independence is asserted conditional on $\mathcal E$.
-The score threshold is fixed uniformly over all initialized refits,
-because $1+np\Mis(\widehat z,z)$ is uniformly bounded by
-\cref{restore:fit-invariant}.
+Here $\bar w_{k\ell,-i}$ is the average over the $n-1$ retained
+coordinates. The degree correction centers the weight vector, while
+$T_{k\ell}$ retains the full nonedge term and $n_k-1$ trials in
+community $k$. The same inclusion covers every finite stopping rule
+after at least one update.
 
-The tilted mean and quadratic bounds in
-\cref{lem:sbm-floor-cancellation} give the moment hypotheses of
-\cref{lem:sparse-truncated-transfer}. Its exceptional-coefficient
-hit term is at most $C_se^{-s{np}}$ by
-\cref{restore:tail-hit-corollary}, after selecting a fixed
-coefficient threshold. That truncation is used only in the proof.
-Apply the sharp transfer to \eqref{eq:sbm-independent-score} using
-the exact self-excluded row law. By the one-coordinate comparison in
-Appendix~\ref{sec:sharp}, its exponential risk factor can be replaced
-by $e^{-I_{k\ell}}$ at a uniformly bounded multiplicative cost.
-Averaging targets and taking the fixed-$K$ union over competitors,
-we obtain
+Dropping the full-graph and local restrictions from the upper bound
+and conditioning only on $B$ gives
+\[
+ \PP(F_i\cap\mathcal E\cap\mathcal E_i\cap\mathcal A_i)
+ \le \sum_{\ell\ne k}\E\!\left[
+   \ind{\mathcal E_i}\PP(S_{i\ell}\le C\mid B)\right].
+\]
+Conditional on $B$, $\varepsilon$ is fixed and $T_{k\ell}$ uses the
+same independent incident edges as the perturbation.
+By \cref{lem:sbm-floor-cancellation}, \eqref{eq:tilt-error} holds
+on $\mathcal E_i$ for the mean and quadratic terms with
+$\varepsilon_0=0$. Truncating the remaining large coefficients as
+in the proof of \cref{lem:sparse-truncated-transfer} gives
+\[
+ \E[\ind{\mathcal E_i}\PP(S_{i\ell}\le C\mid B)]
+ \le C'e^{-I_{k\ell}^{(-i)}}
+   +\E\!\left[\ind{\mathcal E_i}
+         \sum_{j:|\varepsilon_j|>L_\varepsilon}P_{kz_j}\right].
+\]
+The first term is $O(e^{-I_{k\ell}})$ by Appendix~\ref{sec:sharp}.
+For sufficiently large fixed $L_\varepsilon$,
+\cref{restore:tail-hit-corollary} bounds the second by $C_se^{-snp}$.
+
+\medskip\noindent\textbf{Averaging over vertices.}
+An error at the selected iterate is contained in $F_i$ under the
+common matching. Averaging the preceding bounds and adding the
+exception probabilities gives
 \begin{equation}\label{eq:sbm-final-payment}
- \begin{split}
+ \begin{aligned}
  \E\Mis(\widehat z,z)
- \lesssim{}&\sum_{k=1}^K\frac{n_k}{n}
-                     \sum_{\ell\ne k}e^{-I_{k\ell}}\\
- &+e^{-snp}
-       +\PP(\mathcal E^c)+\frac1n\sum_i\PP(\mathcal E_i^c).
- \end{split}
+ &\lesssim\sum_{k=1}^K\frac{n_k}{n}
+                   \sum_{\ell\ne k}e^{-I_{k\ell}}+e^{-snp}\\
+ &\quad+\PP(\mathcal E^c)+\frac1n\sum_i\PP(\mathcal E_i^c).
+ \end{aligned}
 \end{equation}
-Here the implicit factor may also depend on the chosen fixed
-$s$ and the associated fixed local thresholds, never on $n$ or the
-number of refits. We grouped the local testing terms by $k=z_i$;
-the graph-dependent exceptional events retain their vertex indices.
-The comparison in \eqref{eq:oracle-pairs} bounds the testing term by
-a constant multiple of $R_{\mathrm{oracle}}$, for the specified tie rule.
-
-On the compact structural class, choose a fixed $C$ such that
+The first term is comparable to $R_{\mathrm{oracle}}$ by
+\eqref{eq:oracle-pairs}. Since each Bernoulli affinity factor is at
+least $1-p$ and eventually $p\le1/2$, there is a fixed $C_*>0$ with
+$I_{k\ell}\le C_*np+\tfrac12\log(np)$. Hence
+$R_{\mathrm{oracle}}\gtrsim e^{-C_*np}/\sqrt{np}$.
+Choose $s,s'>C_*+1$ and $r>A_0(C_*+1)+2$. Both exponential errors
+are $o(R_{\mathrm{oracle}})$ as $np\to\infty$. In the range
+$np\le A_0\log n$, the polynomial error also satisfies
 \[
- I_{k\ell}-\frac12\log(np)\le Cnp
+ \frac{n^{-r}}{R_{\mathrm{oracle}}}
+ \lesssim\sqrt{np}\,n^{-r}e^{C_*np}
+ \le\sqrt{A_0\log n}\,n^{-r+A_0C_*}\longrightarrow0.
 \]
-uniformly over the tested pairs. Consequently
-\[
- R_{\mathrm{oracle}}\gtrsim\exp\{-Cnp-\tfrac12\log(np)\}.
-\]
-Choose $s>C+1$ and $r>A_0(C+1)+2$. When
-$np\le A_0\log n$,
-\[
- \sqrt{np}\left(e^{-(s-C)np}+n^{-r}e^{Cnp}\right)\longrightarrow0,
-\]
-which pays both remainders in \eqref{eq:sbm-final-payment}.
-
-For ${np}>A_0\log n$, use \cref{restore:high-aggregate} in place of
-the polynomially accurate geometry. It gives
-$\PP(\mathcal E^c)+n^{-1}\sum_i\PP(\mathcal E_i^c)\le C_{s'}e^{-s'{np}}$ for any fixed
-$s'>0$, with training events still measurable from the respective
-deleted graphs. The row-tail proof uses deterministic aggregate
-geometry and applies innovation concentration before restricting
-to that event. Its estimates, the local LOO comparison and the
-fitting argument therefore remain valid for this stronger event.
-Equation \eqref{eq:sbm-final-payment} follows with the new geometry
-remainder. Choosing $s,s'>C+1$ pays both exponential terms.
-The two proof ranges cover every sequence ${np}\to\infty$ under
-$np^2\le C_1$, proving the theorem without a logarithmic degree
-lower bound.
+This proves \eqref{eq:target} throughout the stated range, with a
+constant independent of the number of refits.
 \end{proof}

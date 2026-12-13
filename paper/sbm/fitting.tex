@@ -1,10 +1,15 @@
 \section{Block fitting and misclassification control}
 \label{restore:fit}
 
-Write $\Pi=UU^\top$. For the
-proof, rescale the encoded adjacency matrix by its common threshold:
-$Q=\widetilde A/\tau=G^{-1/2}AG^{-1/2}$. This changes the eigenvalue scale,
-not the retained eigenspace. We work on the aggregate event
+We first show that initialization and each subsequent update misclassify
+at most $C/p$ vertices. At this accuracy, fitting the block probabilities
+and using estimated neighbor labels together change a locally regular
+vertex's likelihood contrast by at most a constant. This reduces the
+risk analysis of all the refits to a single comparison at each vertex.
+
+Write $\Pi=UU^\top$ and $Q=\widetilde A/\tau=G^{-1/2}AG^{-1/2}$.
+Dividing by $\tau$ preserves the retained eigenspace. We work on the
+aggregate event
 \begin{align}
  \norm{Q-G^{-1/2}{ZPZ^\top} G^{-1/2}}_{\op}
    &\le C/\sqrt {np},& \sum_iG_i&\le C{n^2p},
@@ -17,21 +22,21 @@ not the retained eigenspace. We work on the aggregate event
    &\le Cn.&&\label{restore:fit-block-event}
 \end{align}
 We also have $G_i\ge\tau\asymp {np}$, $\sum_jP_{z_i z_j}\asymp {np}$,
-$\bar D\asymp {np}$, and $\tau\ge\max_i\sum_jP_{z_i z_j}$. The first two
-lines follow from \cref{prop:sparse-floor}; the block-total event is
-paid in the risk proof. All bounds in this section are deterministic
-on this event. Constants depend only on the fixed structural and
-aggregate-event bounds and, for local estimates, on the fixed thresholds
-$L_D,L_U$. They do not depend on the fitted partition. As in the
-parameter-estimation and classification arguments of \citet{zhouli}, we display the dependence on misclassification rather
-than absorbing it into a separately named error-radius constant.
-Align the current labels once with the true labels. Then the incorrectly
-assigned set $E=\{i:\widehat z_i\ne z_i\}$ has
-$|E|=n\Mis(\widehat z,z)$. The iteration argument below preserves this
-same label matching.
-For current labels $\widehat z$, let
-$\widehat Z_{ik}=\ind{\widehat z_i=k}$, and use
-$n_k(\widehat z)$ for their community sizes.
+$\bar D\asymp {np}$, and $\tau\ge\max_i\sum_jP_{z_i z_j}$.
+\Cref{prop:sparse-floor} gives the first two lines. The risk proof
+controls the probability of failure of \eqref{restore:fit-block-event}.
+All estimates here are deterministic on this event. As in
+\citet{zhouli}, we keep the dependence on misclassification explicit.
+Constants depend only on the structural and aggregate bounds and, for
+local estimates, on the fixed thresholds $L_D,L_U$.
+
+For an input partition, align the fitted labels by a permutation
+attaining $\Mis(\widehat z,z)$. Write $\widehat Z_{ik}=\ind{\widehat z_i=k}$
+and $E=\{i:\widehat z_i\ne z_i\}$ in this numbering, so
+$|E|=n\Mis(\widehat z,z)$. For a sequence of refits we keep the initial
+matching throughout. We carry the algorithm's tie order along with the
+permutation. Every wrong assignment gives a competing score at least
+as large as the true score, regardless of how a tie is resolved.
 
 An aligned population basis is
 \[
@@ -47,8 +52,10 @@ $|x^\top Ax|\le\sum_iD_ix_i^2\le\sum_iG_ix_i^2$.
 In particular $\norm{\Lambda/\tau}_{\op}\le1$, and
 $\widehat A=G^{1/2}Q_KG^{1/2}$ for $Q_K=U(\Lambda/\tau)U^\top$.
 
-For the row bounds in this section, put
-$a_i=\sqrt{G_i}\norm{U_{i\cdot}}_2$.
+Put $a_i=\sqrt{G_i}\norm{U_{i\cdot}}_2$, so
+$|\widehat A_{ij}|\le a_i a_j$. This bound lets us control the total
+contribution of mislabeled neighbors even when their spectral rows
+are large.
 
 \begin{lemma}[Weighted mass of incorrectly assigned vertices]
 \label{restore:fit-wrong-mass}
@@ -58,8 +65,7 @@ For every set $E\subseteq[n]$,
  \sum_{i\in E}a_i\le C\left(|E|\sqrt p+\frac1{\sqrt p}\right).
 \end{equation}
 Also $\sum_i a_i\le Cn\sqrt p$. These bounds hold simultaneously
-for all sets; in particular, the error set has
-$|E|=n\Mis(\widehat z,z)$ under the common label matching.
+for all sets, including the error set of any fitted partition.
 \end{lemma}
 
 \begin{proof}
@@ -91,17 +97,20 @@ The normalized rows of $V$ are the $K$ rows of $O$, with pairwise
 distance $\sqrt2$. Choose a fixed $B_0$ larger than twice the
 uniform upper bound on $\tau/(np)$. Each row with $G_i>B_0{np}$
 contributes at least $B_0{np}/4$ to $\sum_i(G_i-\tau)^2/G_i$, so
-there are at most $\frac{C}{p}$ such rows. For every remaining row,
-$\norm{V_{i\cdot}}_2\ge c/\sqrt n$. The normalization inequality
+there are at most $C/p$ such rows. For every remaining row in block $k$,
+$\norm{V_{i\cdot}}_2^{-2}=G_i\sum_{j:z_j=k}G_j^{-1}\le Cn$.
+The normalization inequality
 \[
  \left\|\frac u{\norm u_2}-\frac v{\norm v_2}\right\|_2
  \le\frac{2\norm{u-v}_2}{\norm v_2}
 \]
 (with any fixed unit direction when $u=0$) and
-\eqref{restore:fit-basis} imply that the normalized empirical rows
-$x_i$ have total squared distance at most $\frac{C}{p}$ from their true
-centers $O_{z_i\cdot}$: the remaining rows satisfy this by the displayed
-inequality, and the $O(\frac{1}{p})$ high-degree rows each contribute at most four.
+\eqref{restore:fit-basis} give the following bound for the normalized
+empirical rows $x_i$. Each high-degree row contributes at most four, so
+\[
+ \sum_i\norm{x_i-O_{z_i\cdot}}_2^2
+ \le Cn\norm{U-V}_F^2+4|\{i:G_i>B_0np\}|\le C/p.
+\]
 
 Call a row good if $\norm{x_i-O_{z_i\cdot}}_2\le1/32$.
 At most $m=\frac{C}{p}$ rows are bad, and $m<n/(3\beta K)$ for large $n$.
@@ -109,8 +118,8 @@ Inductively, all good rows of a selected block have been removed and
 all good rows of unselected blocks remain. A radius-$1/8$ ball
 centered at a good row of an unselected block contains every good row
 of that block, hence more than $m$ remaining rows. The maximizing
-ball must therefore contain a good row from an unselected block;
-its representative is within $1/8+1/32=5/32$ of that center.
+ball therefore contains a good row from an unselected block, placing
+its representative within $1/8+1/32=5/32$ of that center.
 Every good row of that block lies within $3/16<1/4$ of the
 representative. Good rows of any other block are farther than
 $\sqrt2-3/16>1/4$, so deletion preserves the induction.
@@ -119,10 +128,11 @@ representative than to all others. Only the $m$ bad rows can be
 misclassified. Dividing by $n$ gives the stated misclassification rate.
 \end{proof}
 
-For the remaining reconstruction estimates, write
+We analyze the degree correction in two steps. Write
 $v=A\one-\widehat A\one$ and $R_1=\widehat A+v\one^\top/n$.
-These are proof quantities computed from the same fixed reconstruction;
-they are not additional algorithmic updates.
+This intermediate matrix already has the correct row sums. Redistributing
+each diagonal entry over the other entries in its row gives the
+algorithm's hollow reconstruction.
 
 \begin{lemma}[Reconstructed block totals]
 \label{restore:fit-block-totals}
@@ -160,7 +170,7 @@ Also
  \sum_i|\widehat A_{ii}|\le\sum_iG_i\Pi_{ii}
  \le2\tau K+\sum_i\frac{(G_i-\tau)^2}{G_i}\le Cn.
 \]
-Consequently $\sum_i|(R_1)_{ii}|\le Cn$; hollowing has total
+Consequently $\sum_i|(R_1)_{ii}|\le Cn$. Hollowing has total
 absolute cost at most $2\sum_i|(R_1)_{ii}|$.
 Since $|\widehat A_{ij}|\le a_ia_j$, \cref{restore:fit-wrong-mass} bounds
 its total absolute mass by $Cn^2p$. The rank-one degree correction
@@ -176,29 +186,24 @@ $\widehat Z-Z$ has squared norm two, so the block-space residual and
        +2\norm{G^{1/2}(\widehat Z-Z)}_F^2
  \le C(n+np|E|).
 \]
-The exact identity
+The discarded part of $Q$ annihilates the retained eigenspace on
+both sides. Thus only the residual of the weighted block indicators
+enters the exact identity
 \[
  \widehat Z^\top(\widehat A-A)\widehat Z
  =-\{(I-\Pi)G^{1/2}\widehat Z\}^\top Q_{\rm tail}
-       \{(I-\Pi)G^{1/2}\widehat Z\}
+       \{(I-\Pi)G^{1/2}\widehat Z\}.
 \]
-therefore has norm at most $C(n+np|E|)/\sqrt{np}$.
+Its norm is at most $C(n+np|E|)/\sqrt{np}$.
 Moving the incorrectly assigned vertices changes any raw block total
 by at most $C\sum_E D_i\le C(n+np|E|)$.
 Together with \eqref{restore:fit-block-event}, this bounds the error
 for $\widehat A$ by $C(n+np|E|)$.
 
-The degree correction changes a block total by
-$[\widehat Z^\top v]_k n_\ell(\widehat z)/n$.
-Using spectral invariance again gives
-\[
- \norm{\widehat Z^\top v}_2
- \le \frac{C\sqrt{n(n+np|E|)}}{\sqrt{np}}
- \le C(n+np|E|)
-\]
-for all sufficiently large $np$. The global $O(n)$ hollowing cost
-has already been proved. Finally, $|E|=n\Mis(\widehat z,z)$ gives
-\eqref{restore:fit-total-accuracy}.
+The rank-one correction changes a block total by
+$[\widehat Z^\top v]_k n_\ell(\widehat z)/n$, of magnitude at most
+$\sum_i|v_i|\le Cn$. Adding the $O(n)$ cost of hollowing and using
+$|E|=n\Mis(\widehat z,z)$ gives \eqref{restore:fit-total-accuracy}.
 \end{proof}
 
 For a tested vertex $i$, the local regularity condition is
@@ -226,8 +231,8 @@ The inequality $|\widehat A_{ij}|\le a_ia_j$, the local bound on $a_i$ and
 They also give $|v_i|\le D_i+\sum_j|\widehat A_{ij}|\le Cnp$.
 The rank-one correction adds at most $Cnp$ to the full row mass and
 $Cp|E|$ to its mass over $E$. Finally,
-$|(R_1)_{ii}|\le a_i^2+|v_i|/n\le Cp$; hollowing changes either
-bound by at most $2|(R_1)_{ii}|$. This proves the assertion.
+$|(R_1)_{ii}|\le a_i^2+|v_i|/n\le Cp$, so hollowing changes either
+bound by at most $2|(R_1)_{ii}|$.
 \end{proof}
 
 \begin{proposition}[Parameter and score errors in terms of misclassification]
@@ -262,10 +267,11 @@ gives parameter error $O(1/n)$ and a bounded score remainder.
 \end{proposition}
 
 \begin{proof}
-For one unordered fitted block pair, write $E_{k\ell}$ for its ordered
-reconstructed total and $N_{k\ell}$ for the number of ordered
- off-diagonal pairs. There are two directions when $k\ne\ell$ and
-one ordered within-group total when $k=\ell$. Consequently
+For an unordered fitted block pair, let $E_{k\ell}$ be the sum of
+reconstructed entries over its $N_{k\ell}$ ordered off-diagonal pairs.
+For $k\ne\ell$, the two directions have equal denominators, so averaging
+the two block means gives exactly $E_{k\ell}/N_{k\ell}$. For $k=\ell$,
+the within-group mean already has this form. Consequently
 \cref{restore:fit-block-totals} and the exact pair counts give
 \[
  \begin{aligned}
@@ -273,7 +279,8 @@ one ordered within-group total when $k=\ell$. Consequently
  &=(2-\ind{k=\ell})n_kn_\ell P_{k\ell}
         +O\bigl(n\{1+np\Mis(\widehat z,z)\}\bigr),\\
  N_{k\ell}
- &=(2-\ind{k=\ell})n_k(\widehat z)n_\ell(\widehat z)+O(n).
+ &=(2-\ind{k=\ell})n_k(\widehat z)n_\ell(\widehat z)
+                  -\ind{k=\ell}n_k(\widehat z).
  \end{aligned}
 \]
 For the common label matching,
@@ -284,30 +291,30 @@ at least $n/(2\beta K)$. Thus $N_{k\ell}\asymp n^2$, and
  \left|\frac{E_{k\ell}}{N_{k\ell}}-P_{k\ell}\right|
  \le C\left\{\frac1n+p\Mis(\widehat z,z)\right\}.
 \]
-After decreasing $c$ if necessary, this error is a sufficiently small
-fixed multiple of $p$ for all large $np$. The ratio is then positive,
-comparable to $p$, and strictly inside the algorithm's clipping
-interval. This uses the stipulated sufficiently small $c_0$ and
-$p\to0$, a consequence of $np^2\le C_1$.
+Choose $c$ small enough and then $np$ large enough that this error is
+at most $p/(2\omega)$. The ratio lies in $[p/(2\omega),2p]$. Since
+$\bar D/n\le Cp$, a sufficiently small fixed $c_0$ puts the lower
+cutoff strictly below $p/(2\omega)$. Also $np^2\le C_1$ implies
+$p\to0$, so eventually $2p<1/2$.
 The criterion $E_{k\ell}\log q+(N_{k\ell}-E_{k\ell})\log(1-q)$
 has the unique interior maximizer $q=E_{k\ell}/N_{k\ell}$,
 proving \eqref{restore:fit-ordinary-parameter}.
 
-On the positive comparable-probability class, the resulting log-odds
-coefficient error is at most
-$C\{(np)^{-1}+\Mis(\widehat z,z)\}$.
-Multiplication by the absolute row mass $Cnp$ costs at most
-$C\{1+np\Mis(\widehat z,z)\}$.
-Changing the incorrectly assigned neighbor labels alters bounded
-coefficients on $E$, at cost at most $C(1+p|E|)$ by
-\cref{restore:fit-local-mass}.
-For the nonedge intercept, bounded derivatives of $\log(1-q)$ give
-parameter cost at most $C\{1+np\Mis(\widehat z,z)\}$;
-wrong neighbor labels add at most $Cp|E|$.
-As $|E|=n\Mis(\widehat z,z)$, these bounds prove
-\eqref{restore:fit-ordinary-score}. They hold simultaneously over
-all stated input labels; no independence of the fitted quantities
-from the tested row is used.
+To compare scores, first replace $\widehat P$ by $P$ at fixed neighbor
+labels. On the interval above, the derivatives of the log odds and of
+$\log(1-q)$ have magnitudes at most $C/p$ and $C$, respectively.
+Thus the log-odds error is at most $C\{(np)^{-1}+\Mis(\widehat z,z)\}$
+per coordinate. Multiplying by the absolute row mass $Cnp$ gives
+$C\{1+np\Mis(\widehat z,z)\}$. Summing the nonedge intercept errors
+over the $n-1$ other vertices gives the same bound.
+
+Now replace the estimated neighbor labels by the true labels.
+The log-odds contrasts are bounded and change only on $E$, at cost
+at most $C(1+p|E|)$ by \cref{restore:fit-local-mass}. The nonedge
+intercepts change by at most $Cp|E|$ in total. Substituting
+$|E|=n\Mis(\widehat z,z)$ proves \eqref{restore:fit-ordinary-score}
+simultaneously over all the stated input partitions, including those
+computed from the tested row.
 \end{proof}
 
 \begin{lemma}[Uniform misclassification control for finite hard refits]
@@ -335,15 +342,19 @@ possibly data-dependent stopping rule after at least one update.
 \end{lemma}
 
 \begin{proof}
-Choose large fixed $L_D,R$, with $L_D$ larger than twice the uniform
+We first count errors after one update, allowing a small fixed
+misclassification proportion at its input. Choose large fixed $L_D,R$,
+with $L_D$ larger than twice the uniform
 upper bounds on $\sum_jP_{z_i z_j}/(np)$ and $\tau/(np)$.
-The degree energy bounds $|\{i:D_i>L_Dnp\}|\le C/p$.
+Each vertex with $D_i>L_Dnp$ then has $G_i=D_i$ and contributes
+at least $D_i/4$ to the degree energy in \eqref{restore:fit-geometry-two}.
+There are at most $C/p$ such vertices.
 Also $\norm{V_{i\cdot}}_2\le C/\sqrt n$, so
 \eqref{restore:fit-basis} gives
 $|\{i:\sqrt n\norm{U_{i\cdot}}_2>R\}|\le C/p$.
 Every other target satisfies \eqref{restore:fit-local-row} for a
-fixed $L_U$, because $G_i\le Cnp$ there. These counting exceptions
-are independent of the input labels.
+fixed $L_U$, because $G_i\le Cnp$ there. These exceptional sets
+depend only on the graph.
 
 Best rank-$K$ approximation gives
 $\norm{Q_K-G^{-1/2}ZPZ^\top G^{-1/2}}_{\op}\le C/\sqrt{np}$,
@@ -354,8 +365,8 @@ whence
 \]
 The earlier expression for $v$ implies
 $\norm{G^{-1/2}v}_2^2\le C/p$.
-Since $\norm{\one^\top Z/n}_2\le1$, the degree correction
-preserves the bound:
+Since $\norm{\one^\top Z/n}_2\le1$ and $1/p\le n$ for large $np$,
+the degree correction preserves the bound
 \begin{equation}\label{restore:fit-basin-action}
  \norm{G^{-1/2}(R_1-ZPZ^\top)Z}_F^2\le Cn.
 \end{equation}
@@ -363,8 +374,9 @@ Hollowing changes the action of a bounded block-constant vector
 at row $i$ by at most $C|(R_1)_{ii}|$.
 Because $\sum_i|(R_1)_{ii}|\le Cn$, it changes that action by more
 than a prescribed small multiple of $np$ on at most $C/p$ rows.
-This auxiliary set is used only for counting misclassifications;
-it is not charged as a probability exception in the sharp risk proof.
+We use this auxiliary set only to count errors in one update.
+The sharp risk proof will use \eqref{restore:fit-ordinary-score}
+at every locally regular target, including those in this set.
 
 For $k=z_i$, the true population contrast is
 \[
@@ -372,36 +384,45 @@ For $k=z_i$, the true population contrast is
        \sum_{j\ne i}\log\frac{1-P_{kz_j}}{1-P_{\ell z_j}}.
 \]
 It is a sum of incident Bernoulli Kullback--Leibler divergences plus
-an $O(p)$ completed-diagonal term. Row separation and community-size
-bounds give a lower bound $c_{\rm gap}np$.
+the completed-diagonal term $P_{kk}(w_{k\ell})_i=O(p)$.
+The sum of squared differences between rows $k$ and $\ell$ of $P$
+is at least $2\sigma_K(P)^2$. Each block contributes at least
+$n/(\beta K)-1$ trials, and each divergence is at least the squared
+probability difference divided by $2p$, by the curvature of Bernoulli
+negative entropy. The contrast is therefore at least $c_{\rm gap}np$.
 At a regular target, \cref{restore:fit-ordinary} bounds the fitted
 remainder by $C\{1+np\Mis(\widehat z,z)\}$, with $C$ independent
 of the input labels. First choose the fixed $c$ in the hypothesis
 sufficiently small compared with this population margin, then take
 $np$ sufficiently large. The remainder is at most $c_{\rm gap}np/4$.
-Outside the auxiliary hollowing set, a new error therefore requires
+Take the hollowing threshold to be $c_{\rm gap}np/4$. Outside the
+auxiliary set, a wrong assignment at a regular target requires a
+fluctuation of at least $c_{\rm gap}np/2$. Since $w_{k\ell}$ has
+bounded block values and $K$ is fixed, this implies
 \[
  \norm{[(R_1-ZPZ^\top)Z]_{i\cdot}}_2\ge c'np
 \]
-for a fixed $c'>0$. Summing the squared requirements divided by
-$G_i\le Cnp$ and using \eqref{restore:fit-basin-action} bounds the
-number of such errors by $C/p$. Including the counting exceptions
-and dividing by $n$ proves the asserted output rate. Its constant
-does not depend on the input misclassification rate within the
-specified small interval.
+for a fixed $c'>0$. As $G_i\le Cnp$, each such error contributes at
+least a fixed multiple of $np$ to the left side of
+\eqref{restore:fit-basin-action}. Thus at most $C/p$ vertices meet
+this requirement. Including the exceptional sets gives the same
+bound on the number of errors in the input's label matching.
 
-The initializer has rate at most $C/(np)$ by
-\cref{restore:fit-initializer}. Choose a single fixed upper constant
-for this initializer bound and the one-update output bound, then
-choose $n$ large enough that its ratio to $np$ is below the fixed
-$c$ just chosen. Induction now controls every iterate without
-introducing another radius parameter. The estimates use the same
-true community numbering at every step, so the initial common
-matching is retained.
+Choose a common constant $C$ for \cref{restore:fit-initializer} and
+the one-update bound. Eventually $C/(np)<\min\{c,1/(2\beta K)\}$.
+With fewer than $n/(2\beta K)$ errors in the current numbering,
+each true community has more than half its vertices correctly
+labeled. Any permutation that moves a community therefore decreases
+the number of correct labels in that community. The initial matching
+thus remains optimal at the next update, and induction bounds every
+iterate by $C/(np)$ in the same numbering.
 
 Along this sequence $np\Mis(\widehat z,z)$ is uniformly bounded.
-Equation~\eqref{restore:fit-ordinary-score} thus has a single bounded
-remainder for all input iterates. A wrong assignment implies
-\eqref{restore:fit-canonical-error}. The same event covers finite
-adaptive stopping, with no probability union over iterations.
+Equation~\eqref{restore:fit-ordinary-score} thus bounds the remainder
+by the same constant at every step. If any update assigns vertex $i$
+to $\ell\ne z_i$, the true class scores no higher than $\ell$, giving
+\eqref{restore:fit-canonical-error}. That event depends only on the
+fixed reconstruction and true parameters. It covers all finite
+stopping rules after at least one update, without a union bound over
+refits.
 \end{proof}

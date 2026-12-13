@@ -4,12 +4,13 @@
 \usepackage{lmodern,microtype}
 \usepackage{amsmath,amssymb,amsthm,mathtools,bm}
 \usepackage{booktabs,array,enumitem}
+\usepackage[font=small,labelfont=bf,justification=centering]{caption}
 \usepackage{xcolor,graphicx}
 \usepackage[numbers,square,sort&compress]{natbib}
 \usepackage{xurl}
 \usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
 \usepackage{aliascnt}
-\usepackage{cleveref}
+\usepackage[capitalise]{cleveref}
 \hypersetup{
  pdftitle={Rate-Optimal Spectral Likelihood-Ratio Clustering in Stochastic Block Models},
  pdfauthor={Zhixin Zhou},
@@ -19,6 +20,13 @@
 \setlist{itemsep=3pt,topsep=5pt,leftmargin=2em}
 \setlength{\emergencystretch}{2em}
 \allowdisplaybreaks[2]
+\raggedbottom
+\clubpenalty=5000
+\widowpenalty=5000
+\displaywidowpenalty=5000
+\setlength{\parskip}{2pt plus 0.5pt}
+\setlength{\textfloatsep}{14pt plus 3pt minus 3pt}
+\setlength{\intextsep}{13pt plus 2pt minus 2pt}
 \newtheorem{theorem}{Theorem}[section]
 \newaliascnt{lemma}{theorem}
 \newtheorem{lemma}[lemma]{Lemma}
@@ -62,32 +70,30 @@
 \newcommand{\Mis}{\operatorname{Mis}}
 \title{Rate-Optimal Spectral Likelihood-Ratio\\Clustering in Stochastic Block Models}
 \author{Zhixin Zhou}
-\date{October 28, 2026}
+\date{December 12, 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-Spectral clustering commonly assigns communities by clustering a
-low-dimensional representation, whereas likelihood refinement can
-improve an initial assignment using the observed edges. We ask whether
-sharp community-recovery accuracy can be retained when the refinement
-no longer accesses individual edges. We develop spectral likelihood-ratio
-clustering for stochastic block models using one regularized adjacency
-eigensystem and the original vertex degrees. The method estimates connection
-probabilities and updates each vertex's label by a likelihood-ratio
-classifier on reconstructed rows. Its expected misclassification proportion
-is at most a constant times the error of a raw-edge oracle classifier
-that knows the model parameters and the other labels.
-The guarantee holds for a fixed number of communities, comparable
-positive block probabilities and community sizes, and a nondegenerate
-normalized block matrix. It allows arbitrarily slowly diverging expected
-degrees under the stated upper sparsity condition. We explain the
-likelihood-ratio construction first, then the regularization and exact-degree
-correction required by the general result. The proof combines sharp
-local testing, truncated spectral-row estimates and leave-one-out
-comparisons.
+Likelihood refinement in a stochastic block model usually requires
+a second pass over the edges of the graph. We show that a classifier
+can achieve the sharp oracle rate using only the vertex degrees and
+the leading eigenpairs of a regularized adjacency matrix. The classifier
+estimates each vertex's counts of neighbors by community and corrects
+their sum to equal its observed degree. After a single block probability
+fit and label update, the expected misclassification proportion is at
+most a constant times the error of an oracle that observes the edges
+and knows the probabilities and all other labels. The bound is uniform
+over further updates. We assume a fixed number of communities,
+comparable community sizes, comparable positive block probabilities
+and a well-conditioned normalized block matrix. For the largest block
+probability $p$, we allow $np\to\infty$ arbitrarily slowly subject to
+$np^2=O(1)$. A leave-one-out comparison and a bound on the expected
+number of large spectral rows preserve the factor $(np)^{-1/2}$ in
+the oracle testing error.
 \end{abstract}
+
 \input{article}
-\input{experiments}
+\input{experiments.tex}
 \clearpage
 \appendix
 \input{sharp_tail}
@@ -100,4 +106,3 @@ comparisons.
 \bibliographystyle{plainnat}
 \bibliography{references}
 \end{document}
-

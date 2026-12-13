@@ -1,110 +1,106 @@
 \section{Truncated spectral-row energy}
 \label{restore:tail-section}
 
-The next lemma controls large spectral rows in expectation. Its proof
-uses a recurrence at a single truncation threshold, together with
-concentration of independent deleted-row innovations.
+The risk proof uses two local bounds. The target vertex should have
+a moderate spectral row in the full graph, and its neighbors should
+have moderate spectral rows in the graph with the target deleted.
+We control both exceptions through the expected number of large rows.
+In the key recurrence, the same truncation threshold appears on both
+sides, so we can absorb the residual energy into the left side.
 
-Work under the fixed structural assumptions of
-\cref{prop:sparse-floor}, with $np\to\infty$ and $np^2\le C_1$.
-For the high-degree cap in \cref{restore:algorithm}, recall
+In this appendix write $d=np$. Assume the structural conditions of
+\cref{prop:sparse-floor}, $d\to\infty$ and $np^2\le C_1$. Recall that
 \[
  \tau=b_0\bar D,\qquad
  G_j=\max(D_j,\tau),\qquad
  W=\tau^{1/2}G^{-1/2},\qquad \widetilde A=WAW.
 \]
-Let $U$ be an orthonormal basis of the informative $K$-dimensional
-eigenspace and write $\widetilde AU=U\Lambda$.
-All bounds below are uniform in the fixed compact structural class.
-In particular,
+Let $U$ contain the $K$ retained orthonormal eigenvectors, so
+$\widetilde AU=U\Lambda$. The completed population matrix satisfies
 \begin{equation}
- 0\le{P_{z_i z_j}}\le Cp,\qquad
- \norm{{(ZPZ^\top)_{i\cdot}}}_2\le C{np}/\sqrt n.
+ 0\le P_{z_i z_j}\le p,\qquad
+ \norm{(ZPZ^\top)_{i\cdot}}_2\le d/\sqrt n.
  \label{restore:tail-population-rows}
 \end{equation}
 
-Fix a probability parameter $r>0$.  Apply
-\cref{prop:sparse-floor} with a sufficiently larger fixed parameter to
-the full graph and all graphs obtained by deleting at most two vertices.
-Let $\mathcal E_r$ be the intersection of the resulting geometry and
-two-sided total-degree events.  Restricting the population matrix
-preserves the fixed structural bounds and comparable block masses.
-Thus
+Fix $r>0$. Let $\mathcal E_r$ collect the geometry and two-sided
+total-degree bounds of \cref{prop:sparse-floor} for the full graph
+and every graph obtained by deleting at most two vertices.
+The remaining block sizes are comparable to $n$. Increasing the
+probability parameter in that proposition before taking the union
+over these graphs gives
 \begin{equation}
  \PP(\mathcal E_r^c)\le C_rn^{-r}.
  \label{restore:tail-geometry-probability}
 \end{equation}
-On this event, for every graph in the deletion family, its recomputed
-threshold is comparable to ${np}$, its total degree is at most $C_r{n^2p}$,
-its centered weighted noise has norm at most $C_r\sqrt {np}$, its
-informative eigenvalues have absolute values at least $c_r{np}$, and its
-remaining eigenvalues have absolute values at most $C_r\sqrt {np}$.
-For a deleted training graph, use the analogous event formed from
-that graph and its further deletions. This event is measurable from
-the training graph alone and has the same probability bound.
+On each such graph, the recomputed threshold is comparable to $d$,
+the total degree is at most $C_rnd$, and the weighted noise has
+operator norm at most $C_r\sqrt d$. The retained eigenvalues have
+magnitude at least $c_rd$ and the remaining ones have magnitude at
+most $C_r\sqrt d$. When we apply the lemma to a deleted training
+graph, we form the analogous event from that graph and its further
+deletions alone.
 
-The following deterministic properties of the cap will be useful:
+On $\mathcal E_r$ the cap satisfies
 \begin{equation}
  W_j\le1,\qquad W_j^2D_j\le\tau,
  \qquad \norm{\widetilde A}_{\op}\le\tau.
  \label{restore:tail-floor-operator}
 \end{equation}
-Indeed, $G\ge\diag(A\one)$ and the inequality
-$2|ab|\le a^2+b^2$ gives
-$|x^\top Qx|\le\sum_j(D_j/G_j)x_j^2\le\norm x_2^2$,
-where $Q=\widetilde A/\tau$.
+Indeed, $2|ab|\le a^2+b^2$ gives
+$|x^\top\widetilde A x|\le\sum_j W_j^2D_j x_j^2\le\tau\norm x_2^2$.
 
 \begin{lemma}[Truncated energy for the capped-adjacency eigenvectors]
 \label{restore:tail-energy-lemma}
-There are fixed constants $R_0,C,c>0$ such that, for every fixed
+There exist constants $R_0,C,c>0$ such that for every fixed
 $R\ge R_0$ and all sufficiently large $n$,
-\begin{equation}
+\begin{align}
  \E\!\left[\ind{\mathcal E_r}
        \sum_{j=1}^n\norm{U_{j\cdot}}_2^2
                   \ind{\sqrt n\norm{U_{j\cdot}}_2>R}\right]
- \le CR^2e^{-c{np}\log R}.
- \label{restore:tail-energy}
-\end{equation}
-The constants $R_0,C,c$ depend on the fixed structural bounds,
-$b_0$, and $r$, but not on $R$ or $n$.  The sufficiently-large-$n$
-condition may depend on the chosen fixed $R$.  The same result holds
-for each recomputed deleted graph with its training-measurable
-geometry event.
+ &\le CR^2 e^{-cd\log R},
+ \label{restore:tail-energy}\\
+ \E\!\left[\ind{\mathcal E_r}
+       \sum_{j=1}^n\ind{\sqrt n\norm{U_{j\cdot}}_2>R}\right]
+ &\le Cn e^{-cd\log R}.
+ \label{eq:large-row-count}
+\end{align}
+The constants depend only on the structural bounds, $b_0$ and $r$.
+The lower bound on $n$ may depend on $R$. Both conclusions hold for
+a recomputed deleted graph with its own training event.
 \end{lemma}
 
 \begin{proof}
-We give the weight perturbation, the same-threshold energy recurrence,
-and its expectation bounds separately.
+Each row counted in \eqref{eq:large-row-count} contributes at least
+$R^2/n$ to the sum in \eqref{restore:tail-energy}. It thus suffices
+to prove the energy bound.
 
 \medskip\noindent\textbf{Recomputed weights and the eigenspace residual.}
-For $J=[n]\setminus\{i\}$, let $W^{(-i)}$ and $U^{(-i)}$ be
-computed from $A_{JJ}$, with $U^{(-i)}$ embedded by a zero row at $i$.
-Outside the geometry event choose an arbitrary deterministic
-orthonormal fallback depending only on $A_{JJ}$.
-For an all-zero training graph set $W^{(-i)}=I$ and use that
-orthonormal fallback. Thus the proof-only completion always has
-$\norm{W^{(-i)}}_{\op}\le1$, and the independent innovation below
-is defined for every training graph.
-Put $(\Gamma_i)_{jj}=W_j^{(-i)}/W_j-1$ for $j\in J$ and
-$(\Gamma_i)_{ii}=0$.
-The exact threshold difference is
+For $J=[n]\setminus\{i\}$, compute $W^{(-i)}$ and $U^{(-i)}$
+from $A_{JJ}$ alone, choosing the $K$ eigenvectors by a fixed
+deterministic rule even at ties. On an all-zero training graph
+take $W^{(-i)}=I$ and a fixed orthonormal basis of $K$ columns.
+Embed $U^{(-i)}$ by a zero row at $i$. These choices are defined
+for every training graph, independently of the incident edges and
+without testing $\mathcal E_r$.
+
+On $\mathcal E_r$, let $(\Gamma_i)_{jj}=W_j^{(-i)}/W_j-1$ for
+$j\in J$ and $(\Gamma_i)_{ii}=0$. The threshold change is
 \[
- \tau^{(-i)}-\tau
- =b_0\frac{\bar D-2D_i}{n-1}.
+ \tau^{(-i)}-\tau=b_0\frac{\bar D-2D_i}{n-1}.
 \]
-Comparing the two square-root caps, using the comparability of the
-thresholds to ${np}$, gives on $\mathcal E_r$
+Since $D_j^{(-i)}=D_j-A_{ij}$, changing the degree in
+$\max(D_j,\tau)$ costs at most $A_{ij}$, and the relative
+threshold change is $O((d+D_i)/(nd))$. Comparing the square roots
+in the two weights gives
 \begin{equation}
  |(\Gamma_i)_{jj}|
- \le C\left\{\frac{A_{ij}}{G_j}
-             +\frac{{np}+D_i}{{n^2p}}\right\},
- \qquad \norm{\Gamma_i}_{\op}\le C/(np).
+ \le C\left\{\frac{A_{ij}}{G_j}+\frac{d+D_i}{nd}\right\},
+ \qquad \norm{\Gamma_i}_{\op}\le C/d,
  \label{restore:tail-weight-change}
 \end{equation}
-This also covers a crossing of the cap threshold. It follows either
-by splitting the cases in the two maxima or by comparing the logarithms
-of $\sqrt{\tau/\max(D_j,\tau)}$; the relative threshold change is
-$O(({np}+D_i)/({n^2p}))$.  The last bound uses $D_i\le n$ and ${np}\le Cn$.
+including a crossing of the cap. The last bound uses $D_i\le n$
+and $G_j\ge cd$.
 
 There is an orthogonal matrix $O_i$ such that
 \begin{equation}
@@ -112,183 +108,194 @@ There is an orthogonal matrix $O_i$ such that
  \le C\norm{U_{i\cdot}}_2+C\norm{\Gamma_iU}_F.
  \label{restore:tail-loo-residual}
 \end{equation}
-To verify this, write
+To verify this, put $i$ first and write
 $\widetilde A=\left(\begin{smallmatrix}0&m_i^\top\\m_i&B_i\end{smallmatrix}\right)$.
-By \eqref{restore:tail-floor-operator},
-$\norm{m_i}_2\le\sqrt\tau$ and $\norm{B_i}_{\op}\le\tau$.
-Also $B_iU_J=U_J\Lambda-m_iU_{i\cdot}$.
-The lower block of the recomputed deleted matrix is
-$(I+\Gamma_i)B_i(I+\Gamma_i)$.
-Subtracting the full matrix and applying the difference to $U$ gives
-a Frobenius residual bounded by
-$C{np}(\norm{U_{i\cdot}}_2+\norm{\Gamma_iU}_F)$.
-The full informative spectrum is separated from the deleted
-noninformative spectrum by $c{np}$.
-The complementary-space Sylvester equation and orthogonal Procrustes
-alignment give \eqref{restore:tail-loo-residual}.
-Only separation from the complementary spectrum is used; the
-informative eigenvalues can repeat or have either sign.
+Then $\norm{m_i}_2\le\sqrt\tau$ and $\norm{B_i}_{\op}\le\tau$ by
+\eqref{restore:tail-floor-operator}. Write $\Gamma=(\Gamma_i)_{JJ}$.
+The recomputed matrix $\widetilde A^{(-i)}$, padded by a zero row
+and column, has lower block $(I+\Gamma)B_i(I+\Gamma)$. Using
+$B_iU_J=U_J\Lambda-m_iU_{i\cdot}$ gives
+\[
+ \widetilde A^{(-i)}U-U\Lambda=
+ \begin{pmatrix}
+ -U_{i\cdot}\Lambda\\
+ \Gamma U_J\Lambda-(I+\Gamma)m_iU_{i\cdot}
+                  +(I+\Gamma)B_i\Gamma U_J
+ \end{pmatrix}.
+\]
+Its Frobenius norm is at most
+$Cd(\norm{U_{i\cdot}}_2+\norm{\Gamma_iU}_F)$.
+In the complementary eigenbasis of $\widetilde A^{(-i)}$, each
+entry of the residual is the corresponding entry of the projected
+$U$ times an eigenvalue difference of magnitude at least $cd$.
+Thus the projection has Frobenius norm at most the residual norm
+divided by $cd$. Orthogonal Procrustes alignment costs at most a
+further factor of $\sqrt2$, which proves \eqref{restore:tail-loo-residual}
+for either signal sign and allows repeated retained eigenvalues.
 
 \medskip\noindent\textbf{Truncation and summable weight changes.}
-Set $t=R/\sqrt n$.  Let $f_t$ be radial projection onto the Euclidean
-ball of radius $t$, applied to each row, and put
+Set $t=R/\sqrt n$ and let $f_t$ project each row onto the closed
+Euclidean ball of radius $t$. Put
 \[
  \bar U=f_t(U),\qquad E_U=U-\bar U,\qquad
  \mathcal T_R(U)=\sum_j\norm{U_{j\cdot}}_2^2
                          \ind{\norm{U_{j\cdot}}_2>t}.
 \]
-The radial projection is $1$-Lipschitz and commutes with orthogonal
-rotations.  Moreover $\norm{E_U}_F^2\le \mathcal T_R(U)$,
-$\max_j\norm{\bar U_{j\cdot}}_2\le t$, and $\norm{\bar U}_F\le\sqrt K$.
+The projection is $1$-Lipschitz and commutes with orthogonal rotations.
+We have $\norm{E_U}_F^2\le\mathcal T_R(U)$,
+$\max_j\norm{\bar U_{j\cdot}}_2\le t$ and $\norm{\bar U}_F\le\sqrt K$.
 Define
 \[
- \xi_i=W_i\left(\sqrt{D_i}+C{np}/\sqrt n\right).
+ \xi_i=W_i\left(\sqrt{D_i}+d/\sqrt n\right).
 \]
-By \eqref{restore:tail-floor-operator}, $\xi_i^2\le C{np}$.
-Equation \eqref{restore:tail-weight-change} yields
+By \eqref{restore:tail-floor-operator}, $\xi_i^2\le Cd$.
+Using \eqref{restore:tail-weight-change} on the truncated rows gives
 \[
  \norm{\Gamma_i\bar U}_F
- \le Ct\frac{\sqrt{D_i}}{np}+C\frac{{np}+D_i}{{n^2p}},
+ \le Ct\frac{\sqrt{D_i}}d+C\frac{d+D_i}{nd},
 \]
-and therefore
+and hence
 \begin{equation}
- \frac{C\xi_i}{np}\norm{\Gamma_i\bar U}_F
- \le Ct\left\{\frac1{np}+\frac{\sqrt{D_i}}{{(np)}^{3/2}}\right\}.
+ \frac{C\xi_i}d\norm{\Gamma_i\bar U}_F
+ \le Ct\left\{\frac1d+\frac{\sqrt{D_i}}{d^{3/2}}\right\}.
  \label{restore:tail-bounded-weight}
 \end{equation}
-For the global term, use $t\ge n^{-1/2}$, $D_i\le n$, and
-${np}\le Cn$: $D_i/(n{(np)}^{3/2})\le t\sqrt{D_i}/{(np)}^{3/2}$ and
-$1/(n\sqrt {np})\le Ct/(np)$.
-The square-root cap does not give $W_iD_i\le C{np}$. The
-right side of \eqref{restore:tail-bounded-weight} can exceed a
-sufficiently small fixed multiple of $t$, for large ${np}$, only if
-$D_i\ge c_*{(np)}^3$.
+For the global term we used $t\ge n^{-1/2}$, $D_i\le n$ and
+$d\le n$, so $D_i/(nd^{3/2})\le t\sqrt{D_i}/d^{3/2}$ and
+$1/(n\sqrt d)\le t/d$. For large $d$ the right side of
+\eqref{restore:tail-bounded-weight} can exceed a given small
+multiple of $t$ only if $D_i\ge c_*d^3$.
 
-The unbounded part satisfies the summable estimate
+For the residual $E_U$, summing over $i$ gives
 \begin{equation}
  \sum_i\xi_i^2\norm{\Gamma_iE_U}_F^2\le C\norm{E_U}_F^2.
  \label{restore:tail-summable-weight}
 \end{equation}
-Indeed, after interchanging $i,j$, the local coefficient of
-$\norm{(E_U)_{j\cdot}}_2^2$ is at most
-$C{np}D_j/G_j^2\le C$.
-The global coefficient is bounded by
+Indeed, after interchanging $i,j$, the coefficient of
+$\norm{(E_U)_{j\cdot}}_2^2$ is bounded by
 \[
- \frac{C}{n^2{np}}\sum_i({np}+D_i)^2\le C,
+ \sum_i\xi_i^2(\Gamma_i)_{jj}^2
+ \le C\frac{dD_j}{G_j^2}+\frac{C}{n^2d}\sum_i(d+D_i)^2\le C.
 \]
-because $\sum_iD_i\le C{n^2p}$ and
-$\sum_iD_i^2\le n\sum_iD_i$.
-These estimates do not use a maximum-degree event.
+Here $G_j\ge\max(D_j,cd)$,
+$\sum_iD_i\le Cnd$ and $\sum_iD_i^2\le n\sum_iD_i$.
 
-\medskip\noindent\textbf{Independent innovations and the recurrence.}
-Define the unrotated, training-measurable-coefficient innovation
+\medskip\noindent\textbf{The deleted graph and the energy recurrence.}
+Define
 \begin{equation}
- K_i=(A_{iJ}-{(ZPZ^\top)_{iJ}})W^{(-i)}f_t(U_J^{(-i)}).
+ K_i=(A_{iJ}-(ZPZ^\top)_{iJ})W^{(-i)}f_t(U_J^{(-i)}).
  \label{restore:tail-innovation}
 \end{equation}
-Let $E_0=W(A-{ZPZ^\top})W$.
-The eigenvector equation is
+Its coefficients are functions of $A_{JJ}$ alone.
+Let $E_0=W(A-ZPZ^\top)W$. The eigenvector equation gives
 \[
- U=W{ZPZ^\top} WU\Lambda^{-1}+E_0\bar U\Lambda^{-1}+E_0E_U\Lambda^{-1}.
+ U=WZPZ^\top WU\Lambda^{-1}
+     +E_0\bar U\Lambda^{-1}+E_0E_U\Lambda^{-1}.
 \]
-The first term has every row bounded by $C/\sqrt n$, by
-\eqref{restore:tail-population-rows}.
-For the second, compare $W_J\bar U_J$ to
-$W^{(-i)}f_t(U_J^{(-i)})O_i$ and use radial Lipschitzness,
-\eqref{restore:tail-loo-residual}, and
-\eqref{restore:tail-weight-change}.  This gives
+The first term has row norms at most $C/\sqrt n$ by
+\eqref{restore:tail-population-rows}. For the second term, write
+$W_J=W_{JJ}$ and use
+$\norm{W^{(-i)}}_{\op}\le1$ and the properties of $f_t$ to obtain
+\[
+ \norm{W_J\bar U_J-W^{(-i)}f_t(U_J^{(-i)})O_i}_F
+ \le\norm{\Gamma_i\bar U}_F+\norm{U-U^{(-i)}O_i}_F.
+\]
+The centered incident row multiplied by $W_i$ has norm at most
+$\xi_i$. The completed diagonal in $E_0\bar U\Lambda^{-1}$
+costs at most $Cpt/d=Ct/n$, which is $O(1/\sqrt n)$ for
+sufficiently large $n$ at fixed $R$.
+Since $\norm{K_iO_i}_2=\norm{K_i}_2$, \eqref{restore:tail-loo-residual}
+now yields
 \begin{align}
  \norm{U_{i\cdot}}_2\le{}&
- C/\sqrt n+(C/(np))\norm{K_i}_2
- +(C\xi_i/(np))\norm{U_{i\cdot}}_2\nonumber\\
- &+(C\xi_i/(np))\norm{\Gamma_i\bar U}_F
- +(C\xi_i/(np))\norm{\Gamma_iE_U}_F
- +(C/(np))\norm{(E_0E_U)_{i\cdot}}_2.
+ C/\sqrt n+(C/d)\norm{K_i}_2
+ +(C\xi_i/d)\norm{U_{i\cdot}}_2\nonumber\\
+ &+(C\xi_i/d)\norm{\Gamma_i\bar U}_F
+ +(C\xi_i/d)\norm{\Gamma_iE_U}_F
+ +(C/d)\norm{(E_0E_U)_{i\cdot}}_2.
  \label{restore:tail-row-recursion}
 \end{align}
-The completed-mean diagonal contributes at most $Cpt/(np)\le Ct/n$
-and is absorbed in the bounded terms; it is not treated as an
-observed self-loop.
-Although $O_i$ may depend on the tested row, the argument only uses
-$\norm{K_iO_i}_2=\norm{K_i}_2$.
-No conditional concentration is applied to rotated coordinates.
+This comparison allows $O_i$ to depend on the incident row.
 
-Take $R$ sufficiently large and then ${np}$ sufficiently large to absorb
-the baseline and self terms.  Retain from
-\eqref{restore:tail-bounded-weight} the excess
-$Ct\sqrt{D_i/{(np)}^3}\ind{D_i\ge c_*{(np)}^3}$.
-For $\norm{U_{i\cdot}}_2>t$, separate the cases
-$\norm{K_i}_2>c'{np}t$ and $\norm{K_i}_2\le c'{np}t$ and square.
-The resulting bound is
+Suppose $\norm{U_{i\cdot}}_2>t$. Choose $R$ large enough that
+$C/\sqrt n\le t/8$, then $d$ large enough that $C\xi_i/d\le1/8$.
+Choose $c_*,c'>0$ sufficiently small. By
+\eqref{restore:tail-bounded-weight}, when $D_i<c_*d^3$ the bounded
+weight term costs at most $t/8$. Likewise, when $\norm{K_i}_2\le c'dt$
+the innovation term costs at most $t/8$. Absorbing these contributions
+leaves at least half the row norm on the left. Squaring gives
 \begin{align}
  \norm{U_{i\cdot}}_2^2\ind{\norm{U_{i\cdot}}_2>t}
- \le{}&\frac C{{(np)}^2}\norm{K_i}_2^2
-                         \ind{\norm{K_i}_2>c'{np}t}\nonumber\\
- &+\frac C{{(np)}^2}\norm{(E_0E_U)_{i\cdot}}_2^2
- +\frac{C\xi_i^2}{{(np)}^2}\norm{\Gamma_iE_U}_F^2
- +\frac{Ct^2}{{(np)}^3}D_i\ind{D_i\ge c_*{(np)}^3}.
+ \le{}&\frac C{d^2}\norm{K_i}_2^2\ind{\norm{K_i}_2>c'dt}
+       +\frac C{d^2}\norm{(E_0E_U)_{i\cdot}}_2^2\nonumber\\
+ &+\frac{C\xi_i^2}{d^2}\norm{\Gamma_iE_U}_F^2
+  +\frac{Ct^2}{d^3}D_i\ind{D_i\ge c_*d^3}.
  \label{restore:tail-pointwise-recursion}
 \end{align}
-Summing, using $\norm{E_0}_{\op}^2\le C{np}$ and
-\eqref{restore:tail-summable-weight}, and multiplying by
-$\ind{\mathcal E_r}$ gives
+On $\mathcal E_r$, $\norm{E_0E_U}_F^2\le Cd\norm{E_U}_F^2$.
+Summing and using \eqref{restore:tail-summable-weight} together
+with $\norm{E_U}_F^2\le\mathcal T_R(U)$ therefore gives
 \begin{align}
- \mathcal T_R(U)\ind{\mathcal E_r}
- \le{}&\frac C{{(np)}^2}\sum_i\norm{K_i}_2^2
-                         \ind{\norm{K_i}_2>c'{np}t}
- +\frac C{np}\mathcal T_R(U)\ind{\mathcal E_r}\nonumber\\
- &+\frac{Ct^2}{{(np)}^3}\sum_iD_i\ind{D_i\ge c_*{(np)}^3}.
+ \left(1-\frac Cd\right)\mathcal T_R(U)\ind{\mathcal E_r}
+ \le{}&\frac C{d^2}\sum_i\norm{K_i}_2^2\ind{\norm{K_i}_2>c'dt}
+ \nonumber\\
+ &+\frac{Ct^2}{d^3}\sum_iD_i\ind{D_i\ge c_*d^3}.
  \label{restore:tail-energy-recursion}
 \end{align}
-Both energy terms use the same threshold $R$.
+The threshold $R$ in the absorbed energy is unchanged. Both sums
+on the right are nonnegative, so we dropped their event indicators
+before taking expectations.
 
 \medskip\noindent\textbf{Expectation bounds.}
-Conditional on $A_{JJ}$, \eqref{restore:tail-innovation} is a sum
-of independent centered vectors.  In each coordinate its summands
-are bounded by $t$, and its total variance is at most
+Conditional on $A_{JJ}$, $K_i$ is a sum of independent centered
+vectors. Each coordinate has summands bounded in magnitude by $t$
+and total variance bounded by
+$p\norm{W^{(-i)}f_t(U_J^{(-i)})}_F^2\le Kp$.
+Put $v=Kp$ and $h(u)=(1+u)\log(1+u)-u$.
+Bennett's inequality and a union over the fixed $K$ coordinates give
 \[
- Cp\norm{W^{(-i)}f_t(U^{(-i)})}_F^2\le Cp.
+ \PP\{\norm{K_i}_2>x\mid A_{JJ}\}
+ \le 2K e^{-g(x)},\qquad
+ g(x)=\frac v{t^2}h\left(\frac{tx}{\sqrt K v}\right).
 \]
-These bounds hold for every training graph, without conditioning on
-$\mathcal E_r$.  Bennett's inequality in the fixed $K$ coordinates,
-followed by integration of the squared-norm tail, gives
-\begin{equation}
- \E\!\left[\norm{K_i}_2^2
-                        \ind{\norm{K_i}_2>c'{np}t}\right]
- \le C{(np)}^2t^2e^{-c_1{np}\log R}.
+For $x_0=c'dt$, the argument of $h$ is a constant times $R^2$.
+Thus $g(x_0)\ge c_1d\log R$ and $a=g'(x_0)\ge c\log R/t$
+for $R$ sufficiently large. By convexity,
+$g(x)\ge g(x_0)+a(x-x_0)$ for $x\ge x_0$. Integrating this bound
+for every training graph gives
+\begin{align}
+ \E\!\left[\norm{K_i}_2^2\ind{\norm{K_i}_2>x_0}\mid A_{JJ}\right]
+ &\le 2K\left(x_0^2e^{-g(x_0)}
+         +\int_{x_0}^\infty 2x e^{-g(x)}\,dx\right)\nonumber\\
+ &\le 2K e^{-g(x_0)}
+       \left(x_0^2+\frac{2x_0}a+\frac2{a^2}\right)\nonumber\\
+ &\le Cd^2t^2 e^{-c_1d\log R}.
  \label{restore:tail-innovation-moment}
-\end{equation}
-To see the exponent, set $v=Cp$ and
-$h(u)=(1+u)\log(1+u)-u$.
-At $x=c'{np}t$, the Bennett exponent
-$(v/t^2)h(tx/v)$ is at least $c_1{np}\log R$, since
-$tx/v$ is proportional to $R^2$.
-Beyond that point the derivative of the exponent is at least
-$c\log R/t$, which gives the same bound upon tail integration.
+\end{align}
+Here $ax_0\ge cd\log R$. No conditioning on $\mathcal E_r$ enters
+this calculation.
 
-Every $D_i$ is a Bernoulli sum with mean at most $C{np}$.
-Its Chernoff bound and tail integration yield
+Each $D_i$ is a Bernoulli sum of mean at most $d$. Summing its
+Chernoff bound $\PP(D_i\ge x)\le(ed/x)^x$ above $c_*d^3$ gives
 \begin{equation}
- \E[D_i\ind{D_i\ge c_*{(np)}^3}]
- \le C{(np)}^3e^{-c_2{(np)}^3\log {np}}.
+ \E[D_i\ind{D_i\ge c_*d^3}]
+ \le Cd^3 e^{-c_2d^3\log d}.
  \label{restore:tail-large-degree-moment}
 \end{equation}
-The left side is zero if $c_*{(np)}^3>n$.
+The left side is zero if $c_*d^3>n$.
 Taking expectations in \eqref{restore:tail-energy-recursion},
-absorbing $C/(np)$, and using $nt^2=R^2$ now gives
+using $1-C/d\ge1/2$ for large $d$ and $nt^2=R^2$, yields
 \[
  \E[\mathcal T_R(U)\ind{\mathcal E_r}]
- \le CR^2\{e^{-c_1{np}\log R}+e^{-c_2{(np)}^3\log {np}}\}.
+ \le CR^2\left(e^{-c_1d\log R}+e^{-c_2d^3\log d}\right).
 \]
-For each fixed $R$, the second exponential is eventually bounded by
-the first after reducing $c_1$.  This proves
-\eqref{restore:tail-energy}.  The proof is uniform under deletion
-of a fixed number of vertices and uses their recomputed weights,
-so it also proves the asserted training-graph version.
-The same proof applies to any event supplying the stated aggregate
-geometry, including the exponentially accurate event of
-\cref{restore:high-aggregate}. The innovation and degree-tail bounds
-are unconditional before restriction to that event.
+For each fixed $R$, the second exponential is eventually at most
+the first. This proves \eqref{restore:tail-energy}. The same proof
+applies to a deleted training graph of size $n-1$ with recomputed
+weights. Replacing $(n-1)p$ by $d$ changes only the constants.
+It also applies to the event in \cref{restore:high-aggregate},
+since we used the aggregate bounds only in the deterministic
+recurrence and estimated its right side unconditionally.
 \end{proof}
 
 \begin{corollary}[Exceptional coefficients are hit with exponentially small mass]
@@ -297,43 +304,40 @@ On a training graph with the preceding cap, put
 $H=G^{-1/2}UU^\top G^{1/2}$.
 Let $f$ be any training-measurable vector satisfying
 $\norm f_\infty\le C_f$, and let $\varepsilon=(H-I)f$.
-For every prescribed fixed $s_0>0$, there is a fixed $L_\varepsilon<\infty$
+For every fixed $s_0>0$, there is a fixed $L_\varepsilon<\infty$
 such that, for any independent tested Bernoulli row with probabilities
 $p_j\le Cp$,
 \begin{equation}
  \E\!\left[\ind{\mathcal E_r}
                  \sum_{j:|\varepsilon_j|>L_\varepsilon}p_j\right]
- \le C_{s_0}e^{-s_0{np}}.
+ \le C_{s_0}e^{-s_0d}.
  \label{restore:tail-hit-mass}
 \end{equation}
-Here $\mathcal E_r$ is the training-measurable geometry event.
+Here $\mathcal E_r$ is the training graph's own geometry event.
 \end{corollary}
 
 \begin{proof}
-On that event, $G_j\ge c{np}$ and $\sum_jG_j\le C{n^2p}$.
-For a fixed constant $C$ determined by these two bounds,
+On that event, $G_j\ge cd$ and $\sum_jG_j\le Cnd$, so
 \[
  |\varepsilon_j|
  \le C_f+\frac{\norm{U_{j\cdot}}_2}{\sqrt{G_j}}
                   \norm{U^\top G^{1/2}f}_2
  \le C_f+CC_f\sqrt n\norm{U_{j\cdot}}_2.
 \]
-For $L_\varepsilon=C_f+CC_fR$, the event
-$|\varepsilon_j|>L_\varepsilon$ implies $\sqrt n\norm{U_{j\cdot}}_2>R$.
-Thus \cref{restore:tail-energy-lemma} gives
+For $L_\varepsilon=C_f+CC_fR$, each exceptional coefficient
+therefore requires $\sqrt n\norm{U_{j\cdot}}_2>R$.
+Equation~\eqref{eq:large-row-count} gives
 \begin{equation}
  \E\!\left[\ind{\mathcal E_r}
                     \sum_j\ind{|\varepsilon_j|>L_\varepsilon}\right]
- \le\frac n{R^2}\E[\mathcal T_R(U)\ind{\mathcal E_r}]
- \le Cne^{-c{np}\log R}.
+ \le Cn e^{-cd\log R}.
  \label{restore:tail-coefficient-count}
 \end{equation}
-Multiplication by $Cp$ bounds the expected hit mass by
-$C{np} e^{-c{np}\log R}$.
-Choose a fixed $R$ with $c\log R>s_0+1$ and absorb the factor ${np}$.
-Independence is required only to interpret the conditional probability
-that the tested row hits the training exceptional set; no independence
-between the training geometry event and its eigenvectors is asserted.
+Conditional on the training graph, the probability of at least one
+edge to this exceptional set is bounded by the sum of its $p_j$.
+Multiplying the expected count by $Cp$ gives $Cd e^{-cd\log R}$.
+Choose a fixed $R$ with $c\log R>s_0+1$ to obtain
+\eqref{restore:tail-hit-mass}.
 \end{proof}
 
 \begin{corollary}[Average exceptional target-row mass]
@@ -343,19 +347,18 @@ a fixed $L_0$ such that
 \begin{equation}
  \frac1n\sum_i\PP\!\left\{
     \sqrt{G_i}\norm{U_{i\cdot}}_2>L_0\sqrt{p},\quad
-    D_i\le L_D{np},\quad \mathcal E_r\right\}
- \le C_{s_0,L_D}e^{-s_0{np}}.
+    D_i\le L_Dd,\quad \mathcal E_r\right\}
+ \le C_{s_0,L_D}e^{-s_0d}.
  \label{restore:tail-target-mass}
 \end{equation}
 \end{corollary}
 
 \begin{proof}
-On the displayed event, $G_i\le C_{L_D}{np}$.
-Choose $L_0=R\sqrt{C_{L_D}}$.
-The target-row exception then implies
-$\sqrt n\norm{U_{i\cdot}}_2>R$.
-Apply \eqref{restore:tail-energy} and divide its corresponding
-expected count by $n$.  Choosing fixed $R$ sufficiently large gives
-\eqref{restore:tail-target-mass}.
+Under the degree cutoff and $\mathcal E_r$, $G_i\le C_{L_D}d$.
+For $L_0=R\sqrt{C_{L_D}}$, the displayed event implies
+$\sqrt n\norm{U_{i\cdot}}_2>R$. Its average probability is thus
+bounded by the expected count in \eqref{eq:large-row-count}
+divided by $n$, which is at most $Ce^{-cd\log R}$. Take $R$
+large enough that $c\log R>s_0$.
 \end{proof}
 

@@ -10,7 +10,7 @@ if command -v bibtex >/dev/null 2>&1; then
 elif command -v bibtex.original >/dev/null 2>&1; then
     bibtex.original main
 elif [ -f main.bbl ]; then
-    printf '%s\n' 'Using the included v21 main.bbl (bibliography unchanged).'
+    printf '%s\n' 'Using the included main.bbl.'
 else
     printf '%s\n' 'BibTeX or the included main.bbl is required.' >&2
     exit 1
