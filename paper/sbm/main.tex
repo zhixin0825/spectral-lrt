@@ -74,26 +74,41 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-Likelihood refinement in a stochastic block model usually requires
-a second pass over the edges of the graph. We show that a classifier
-can achieve the sharp oracle rate using only the vertex degrees and
-the leading eigenpairs of a regularized adjacency matrix. The classifier
-estimates each vertex's counts of neighbors by community and corrects
-their sum to equal its observed degree. After a single block probability
-fit and label update, the expected misclassification proportion is at
-most a constant times the error of an oracle that observes the edges
-and knows the probabilities and all other labels. The bound is uniform
-over further updates. We assume a fixed number of communities,
-comparable community sizes, comparable positive block probabilities
-and a well-conditioned normalized block matrix. For the largest block
-probability $p$, we allow $np\to\infty$ arbitrarily slowly subject to
-$np^2=O(1)$. A leave-one-out comparison and a bound on the expected
-number of large spectral rows preserve the factor $(np)^{-1/2}$ in
-the oracle testing error.
+We study likelihood refinement in a stochastic block model after the
+adjacency matrix has been discarded. The original degrees and the
+leading eigenpairs of a single regularized adjacency matrix suffice
+to attain the oracle risk scale of Zhou and Li (2020). We reconstruct
+each vertex's neighbor counts by community and correct their sum to
+equal its degree. After one fit and label update, the expected fraction
+of errors is at most a constant times the error of a classifier with
+access to the original edges, the block probabilities and all other
+labels. This guarantee holds for two spectral initializers and is
+uniform over further updates. For arbitrary initial labels computed
+on the same graph, we give a separate initialization error term.
+We assume a fixed number of communities of comparable sizes,
+comparable positive block probabilities and a well-conditioned
+normalized block matrix. For the largest block probability $p$,
+we allow $np\to\infty$ arbitrarily slowly with $np^2=O(1)$.
+In a two-community planted partition model, unequal proportions
+yield a strict improvement in the error exponent over a standard
+spectral clustering procedure.
+
 \end{abstract}
 
 \input{article}
 \input{experiments.tex}
+
+\section*{Acknowledgements}
+The author formulated the problem and proposed the central idea
+of spectral likelihood-ratio clustering. In the original manuscript,
+the author worked iteratively with OpenAI's GPT-6.0 and GPT-6.1
+to develop most of the detailed proofs in
+Appendices~\ref{sec:sharp}--\ref{sec:probability} and the experimental
+code for Section~\ref{sec:experiments}. The models also assisted
+with algorithm design, debugging and writing. Further AI assistance
+contributed to the present revision, including the comparison in
+Section~\ref{sec:gap}. The author directed the research and takes
+responsibility for the mathematical claims, code and numerical results.
 \clearpage
 \appendix
 \input{sharp_tail}

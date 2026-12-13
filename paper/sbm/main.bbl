@@ -1,4 +1,4 @@
-\begin{thebibliography}{35}
+\begin{thebibliography}{39}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -50,6 +50,14 @@ Arash~A. Amini, Aiyou Chen, Peter~J. Bickel, and Elizaveta Levina.
 \newblock \emph{The Annals of Statistics}, 41\penalty0 (4):\penalty0
   2097--2122, 2013.
 \newblock URL \url{https://arxiv.org/abs/1207.2340}.
+
+\bibitem[Arthur and Vassilvitskii(2007)]{arthurv}
+David Arthur and Sergei Vassilvitskii.
+\newblock {k-means++}: The advantages of careful seeding.
+\newblock In \emph{Proceedings of the 18th Annual ACM-SIAM Symposium on
+  Discrete Algorithms}, pages 1027--1035, 2007.
+\newblock URL
+  \url{https://theory.stanford.edu/~sergei/papers/kMeansPP-soda.pdf}.
 
 \bibitem[Bandeira and van Handel(2016)]{bvh}
 Afonso~S. Bandeira and Ramon van Handel.
@@ -112,6 +120,21 @@ Chao Gao, Zongming Ma, Anderson~Y. Zhang, and Harrison~H. Zhou.
   2153--2185, 2018.
 \newblock \doi{10.1214/17-AOS1615}.
 \newblock URL \url{https://arxiv.org/abs/1607.06993}.
+
+\bibitem[Gaudio and Joshi(2025)]{gaudiojoshi}
+Julia Gaudio and Nirmit Joshi.
+\newblock Exact community recovery under side information: Optimality of
+  spectral algorithms.
+\newblock In \emph{Proceedings of the 13th International Conference on Learning
+  Representations}, 2025.
+\newblock URL \url{https://openreview.net/pdf?id=zhFyKgqxlz}.
+
+\bibitem[Gaudio and Liu(2025)]{gaudioliu}
+Julia Gaudio and Heming Liu.
+\newblock Spectral recovery in the labeled {SBM}.
+\newblock In \emph{Proceedings of the IEEE International Symposium on
+  Information Theory}, pages 7--12, 2025.
+\newblock URL \url{https://arxiv.org/abs/2408.13075}.
 
 \bibitem[Hajek et~al.(2016)Hajek, Wu, and Xu]{hajek2016}
 Bruce Hajek, Yihong Wu, and Jiaming Xu.
@@ -179,6 +202,13 @@ Jing Lei and Alessandro Rinaldo.
 \newblock \emph{The Annals of Statistics}, 43\penalty0 (1):\penalty0 215--237,
   2015.
 \newblock URL \url{https://arxiv.org/abs/1312.2050}.
+
+\bibitem[Liu et~al.(2026)Liu, Wang, and Yue]{liuwangyue}
+Binghui Liu, Jiangzhou Wang, and Man-Chung Yue.
+\newblock Optimal community recovery by spectrally initialized variational {EM}
+  in general stochastic block models.
+\newblock arXiv:2610.04376v2, 2026.
+\newblock URL \url{https://arxiv.org/abs/2610.04376v2}.
 
 \bibitem[Massouli\'{e}(2014)]{massoulie2014}
 Laurent Massouli\'{e}.
@@ -259,7 +289,7 @@ Anderson~Ye Zhang.
 \newblock \emph{IEEE Transactions on Information Theory}, 70\penalty0
   (10):\penalty0 7320--7348, 2024.
 \newblock \doi{10.1109/TIT.2024.3425581}.
-\newblock URL \url{https://arxiv.org/abs/2301.09289}.
+\newblock URL \url{https://andersonyezhang.github.io/PDF/spectral_SBM.pdf}.
 
 \bibitem[Zhao et~al.(2012)Zhao, Levina, and Zhu]{zhao2012}
 Yunpeng Zhao, Elizaveta Levina, and Ji~Zhu.
@@ -291,6 +321,8 @@ Zhixin Zhou and Ping Li.
 \newblock \emph{Electronic Journal of Statistics}, 14\penalty0 (1):\penalty0
   1302--1347, 2020.
 \newblock \doi{10.1214/20-EJS1686}.
-\newblock URL \url{https://arxiv.org/abs/1812.11269}.
+\newblock URL \url{https://scholars.cityu.edu.hk/files/71721736/54614035.pdf}.
+\newblock First circulated in 2018 as
+  \href{https://arxiv.org/abs/1812.11269}{arXiv:1812.11269}.
 
 \end{thebibliography}

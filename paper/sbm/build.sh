@@ -1,6 +1,9 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")"
+if [ ! -f figures/exponent_gap.pdf ]; then
+    python3 experiments/exponent_gap.py
+fi
 if [ ! -f figures/risk_ratios.pdf ]; then
     python3 experiments/make_figure.py
 fi

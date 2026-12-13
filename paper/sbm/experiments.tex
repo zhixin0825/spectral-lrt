@@ -1,15 +1,13 @@
 \section{Experiments}\label{sec:experiments}
 
-We estimate the ratio $\E\Mis(\widehat z,z)/R_{\mathrm{oracle}}$
-for Algorithm~1 across six graph sizes. The estimates use the
-specified oracle risk as the denominator at each size. We also
-examine a weaker signal for which the initializer can fail at
-moderate sample sizes.
+We estimate $\E\Mis(\widehat z,z)/R_{\mathrm{oracle}}$ for
+Algorithm~1 with the two initializers of \cref{cor:kpp,cor:radius}.
+The primary experiments track this ratio as the graph grows.
+A separate stress test examines what can go wrong at smaller sizes.
 
 \subsection{Design and oracle computation}
 
-We use $n=1000,2000,4000,8000,16000,32000$, with 100 independent
-Bernoulli graphs at every size in each of three settings. The two-community
+The two-community
 model has equal community sizes and
 \[
  P=p\begin{pmatrix}1&0.25\\0.25&1\end{pmatrix}.
@@ -27,49 +25,115 @@ This second model has unequal expected degrees as well as unequal sizes.
 As a third setting, we use the two-community matrix with
 $np=6\sqrt{\log n}$. All matrix shapes and community proportions stay
 fixed as $n$ changes. All three sequences satisfy $np\to\infty$ and
-$np^2\to0$. The third sequence is $o(\log n)$ asymptotically, although $np$ exceeds $\log n$ at all six sizes.
+$np^2\to0$. The third sequence is $o(\log n)$ asymptotically, although $np$ exceeds $\log n$ at all sizes considered.
 
-We fix $b_0=3$ and $c_0=0.01$ and allow up to ten rounds of
-block fitting and simultaneous label updates.
-We stop earlier only if the labels are unchanged after a completed round.
-The radius-count initializer uses the stated radii $1/8$ and $1/4$,
-without $k$-means substitution or label-based restarts. The encoder retains
-the $K$ eigenpairs of largest absolute eigenvalue, with relative eigensolver
-tolerance $10^{-10}$. After encoding, the decoder receives only the original
-degrees, the retained eigenpairs, and the fixed algorithm constants.
-Block counts and symmetric block fits are computed from low-rank factors,
-with the exact degree correction and all self-exclusions retained.
+For each initializer, we use 100 independent Bernoulli graphs per
+model and size. The sizes double from 2,000 to 64,000 for repeated
+$k$-means++ and from 1,000 to 32,000 for the radius rule. This gives
+1,800 runs per initializer. The $k$-means++ series extends the first
+1,500 runs with 300 graphs at $n=64000$ under the same protocol.
+We report the two series separately.
 
-For each true class $k$, we sum the joint binomial probabilities of
-the counts $b_r$ over the error event in \eqref{eq:oracle-risk}.
-This calculation uses the $n_k-1$ possible neighbors in the target's
-own community, the full nonedge term and the fixed tie rule.
-We then weight by $n_k/n$ and sum over $k$. The probability excluded
-by truncating the binomial supports is less than $10^{-13}$ in each
-setting. The observed oracle errors on the same simulated graphs
-serve as a calibration check.
+\paragraph{Initialization.}
+Both methods use the normalized rows of $U$. For repeated $k$-means++,
+we assign rows of norm at most $10^{-14}$ the fixed unit direction.
+Each of $\max\{1,\lceil 2\bar D\rceil\}$ independent starts selects
+the first center uniformly and subsequent centers with probability
+proportional to squared distance from the nearest center. We allow
+up to 50 Lloyd steps that do not increase the objective, retaining
+the previous center for an empty cluster. We select the start with
+the smallest within-cluster sum of squares, breaking ties by earliest
+start. We chose the multiplier two for the simulations. The guarantee
+in \cref{cor:kpp} requires a sufficiently large multiplier that can
+depend on the structural bounds. The radius rule
+uses radii $1/8$ and $1/4$ without restarts.
 
-For each setting we divide the mean of the 100 misclassification
-proportions by this fixed oracle risk. Pointwise 95\% Monte Carlo intervals
-are Student-$t$ intervals for the mean across independent graphs, divided
-by the same denominator. Each independent replicate is a whole graph.
-The intervals quantify uncertainty separately for each sample size and model.
+\paragraph{Refinement.}
+In both experiments $b_0=3$, $c_0=0.01$ and the relative eigensolver
+tolerance is $10^{-10}$. The encoder retains the original degrees
+and the $K$ eigenpairs of largest absolute eigenvalue. Given the
+initial labels, the decoder uses only these quantities and the fixed
+algorithm constants. It computes block counts and symmetric fits from
+the low-rank factors, with degree correction and self-exclusion. Each
+run completes up to ten rounds of fitting and simultaneous updates,
+stopping early only when the labels stay unchanged. Neither restart
+selection nor stopping uses the true labels or the oracle.
+
+\paragraph{Risk estimation.}
+For each true class $k$ we sum the joint binomial probabilities of
+the counts $b_r$ over the error event in \eqref{eq:oracle-risk},
+including the $n_k-1$ own-community trials, nonedge term and tie rule.
+We weight these probabilities by $n_k/n$ and sum over $k$. The
+discarded binomial tail mass is below $10^{-13}$. We divide the
+mean misclassification proportion over all 100 graphs and its
+Student-$t$ interval by this fixed oracle risk. The resulting 95\%
+Monte Carlo intervals are pointwise, with graphs as independent
+replicates. Observed oracle errors on simulated graphs provide a
+separate calibration check.
 
 \subsection{Risk ratios as the graph size grows}
 
-The estimated risk ratio ranges from 2.84 to 2.96 for the balanced
-two-community logarithmic sequence, from 2.15 to 2.49 for the
-three-community sequence, and from 3.19 to 3.31 for the slower
-two-community sequence (Table~\ref{tab:experiment-risks} and
-Figure~\ref{fig:experiment-ratios}). In the first setting, for
-example, increasing $n$ from 1,000 to 32,000 reduces mean
-misclassification from $0.00791$ to $0.00123$ and oracle risk from
-$0.00271$ to $0.000433$. None of the three sequences shows a
-sustained increase in the ratio or convergence to one over this grid.
+\paragraph{Repeated $k$-means++.}
+In Table~\ref{tab:kpp-risks} the ratios range from 2.74 to 2.96,
+2.15 to 2.48 and 3.16 to 3.29 in the three settings, respectively.
+For example, in the first setting the mean misclassification
+proportion drops from $0.005600$ to $0.0008202$ as $n$ increases
+from 2,000 to 64,000. The oracle risk drops from $0.001893$ to
+$0.0002992$ over the same range.
 
 \begin{table}[htbp]
 \centering\small
-\caption{Mean misclassification and oracle risk over 100 graphs per setting.
+\caption{Repeated $k$-means++ followed by likelihood refinement, 100 graphs per row.
+Intervals are pointwise 95\% Monte Carlo intervals for the risk ratio.}\label{tab:kpp-risks}
+\begin{tabular}{rcccc}
+\toprule
+$n$ & $R_{\mathrm{oracle}}$ & Mean $\Mis$ & Risk ratio & 95\% interval\\
+\midrule
+\multicolumn{5}{l}{\textit{Balanced $K=2$, $np=4\log n$}}\\[2pt]
+2,000 & $1.893\times10^{-3}$ & $5.600\times10^{-3}$ & 2.96 & [2.78, 3.14]\\
+4,000 & $1.315\times10^{-3}$ & $3.805\times10^{-3}$ & 2.89 & [2.75, 3.04]\\
+8,000 & $9.094\times10^{-4}$ & $2.654\times10^{-3}$ & 2.92 & [2.78, 3.05]\\
+16,000 & $6.280\times10^{-4}$ & $1.806\times10^{-3}$ & 2.88 & [2.78, 2.97]\\
+32,000 & $4.334\times10^{-4}$ & $1.230\times10^{-3}$ & 2.84 & [2.74, 2.94]\\
+64,000 & $2.992\times10^{-4}$ & $8.202\times10^{-4}$ & 2.74 & [2.67, 2.82]\\
+\midrule
+\multicolumn{5}{l}{\textit{Unequal-size $K=3$, $np=6\log n$}}\\[2pt]
+2,000 & $1.228\times10^{-3}$ & $3.050\times10^{-3}$ & 2.48 & [2.31, 2.66]\\
+4,000 & $7.981\times10^{-4}$ & $1.735\times10^{-3}$ & 2.17 & [2.01, 2.34]\\
+8,000 & $4.913\times10^{-4}$ & $1.076\times10^{-3}$ & 2.19 & [2.04, 2.34]\\
+16,000 & $3.119\times10^{-4}$ & $6.706\times10^{-4}$ & 2.15 & [2.02, 2.28]\\
+32,000 & $1.977\times10^{-4}$ & $4.259\times10^{-4}$ & 2.15 & [2.04, 2.27]\\
+64,000 & $1.231\times10^{-4}$ & $2.642\times10^{-4}$ & 2.15 & [2.05, 2.24]\\
+\midrule
+\multicolumn{5}{l}{\textit{Balanced $K=2$, $np=6\sqrt{\log n}$}}\\[2pt]
+2,000 & $1.349\times10^{-2}$ & $4.419\times10^{-2}$ & 3.28 & [3.19, 3.36]\\
+4,000 & $1.219\times10^{-2}$ & $4.017\times10^{-2}$ & 3.29 & [3.24, 3.35]\\
+8,000 & $1.105\times10^{-2}$ & $3.608\times10^{-2}$ & 3.26 & [3.22, 3.31]\\
+16,000 & $1.005\times10^{-2}$ & $3.246\times10^{-2}$ & 3.23 & [3.20, 3.26]\\
+32,000 & $9.160\times10^{-3}$ & $2.922\times10^{-2}$ & 3.19 & [3.17, 3.21]\\
+64,000 & $8.377\times10^{-3}$ & $2.650\times10^{-2}$ & 3.16 & [3.15, 3.18]\\
+\bottomrule\end{tabular}\end{table}
+
+The three-community model illustrates the contribution of each step.
+At $n=64000$, mean misclassification is $0.1125\%$ at initialization,
+$0.02648\%$ after one likelihood update and $0.02642\%$ at termination.
+Most of the gain comes from the first update. The gains in the
+balanced models are smaller.
+
+\paragraph{Radius initialization.}
+The corresponding ratios range from 2.84 to 2.96, 2.15 to 2.49 and
+3.19 to 3.31 (Table~\ref{tab:experiment-risks} and
+Figure~\ref{fig:experiment-ratios}). In the first setting, increasing
+$n$ from 1,000 to 32,000 reduces mean misclassification from $0.00791$
+to $0.00123$ and oracle risk from $0.00271$ to $0.000433$.
+Across the 15 model and size combinations common to both tables,
+the reported ratios differ by at most 0.01 after rounding.
+The ratios stay well above one over the entire grid and show no
+sustained increase with $n$.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Radius initialization followed by likelihood refinement, 100 graphs per row.
 Intervals are pointwise 95\% Monte Carlo intervals for the risk ratio.}\label{tab:experiment-risks}
 \begin{tabular}{rcccc}
 \toprule
@@ -103,45 +167,52 @@ $n$ & $R_{\mathrm{oracle}}$ & Mean $\Mis$ & Risk ratio & 95\% interval\\
 \begin{figure}[htbp]
  \centering
  \includegraphics[width=.94\linewidth]{figures/risk_ratios.pdf}
- \caption{Estimated risk ratios with pointwise 95\% Monte Carlo intervals.
+ \caption{Risk ratios for the radius initializer after refinement, with pointwise 95\% intervals.
 The dashed line marks equality with the oracle risk.}\label{fig:experiment-ratios}
 \end{figure}
 
-Across the 1,800 primary graphs, every run reached an unchanged-label
-update within ten rounds. None invoked the fixed fallback or activated
-probability clipping. The largest individual misclassification proportions
-were 0.015, 0.012, and 0.075 in the three settings, respectively. The
-third setting included 78 isolated vertices in total, which were processed
-without aborting classification of the other vertices. No degree cap was
-active in these primary runs. They therefore measure performance with
-degree correction while leaving the effect of active capping untested.
+\subsection{Implementation checks}
 
-\subsection{Implementation checks and finite-sample failures}
+All primary runs reached unchanged labels within the ten-round limit.
+None invoked the fallback or activated probability clipping. With
+repeated $k$-means++, each graph used 21 to 56 starts and at most
+seven likelihood updates. Across these runs there were 92 isolated
+vertices and one capped vertex. With radius initialization, the
+largest individual misclassification proportions were 0.015, 0.012
+and 0.075, respectively. The third setting included 78 isolated
+vertices. No degree cap was active in the primary radius runs.
+Thus the primary experiments provide little evidence on the effect
+of frequent capping.
 
-To distinguish numerical mistakes from poor finite-sample behavior,
-we checked factorized counts, exact row sums, zero diagonals, symmetric
-block fits, and likelihood scores against direct dense calculations
-in 60 small-graph cases. These included 20 cases with active caps,
-37 with retained negative eigenvalues, and 12 with a deliberately
-isolated vertex. The largest absolute discrepancy was
-$7.2\times10^{-15}$. Exhaustive enumeration of two small incident-row
-experiments also agreed with the block-count oracle computation to
-$8.4\times10^{-17}$. The largest relative eigen-equation residual
-in the primary simulations was $5.1\times10^{-11}$.
-These checks assess the numerical implementation.
+We compared $k$-means++ seeding with a direct implementation on 80
+small point sets, including zero rows, duplicates and ties, and
+checked minimum-objective selection in 720 cases. In 60 small graphs,
+we checked factorized counts, row sums, zero diagonals, symmetric
+fits and likelihood scores against direct dense calculations. These
+included 20 cases with active caps, 37 with retained negative
+eigenvalues and 12 with a deliberately isolated vertex. The largest
+absolute discrepancy was $7.2\times10^{-15}$. Exhaustive enumeration
+of two small incident rows agreed with the block-binomial oracle
+calculation to $8.4\times10^{-17}$. The largest relative
+eigen-equation residual was $4.640\times10^{-11}$ for the
+$k$-means++ series and $5.1\times10^{-11}$ for the radius series.
+The summary file and plotting script included with the paper cover
+the primary radius runs in Table~\ref{tab:experiment-risks}.
 
-The choice of the stronger three-community sequence was made after a
-separate pilot exposed unstable small-sample behavior at $np=4\log n$.
-The pilot used different seeds from the primary experiment, and all its
-outcomes are archived. We then ran a separate, independent stress test
-with 100 graphs at each of $n=1000,2000,4000,8000$, retaining the same
-three-community matrix and proportions but using $np=4\log n$.
-Table~\ref{tab:stress} includes every run.
+\subsection{Finite-sample failures under a weaker signal}
+
+A separate pilot at $np=4\log n$ revealed unstable behavior for small
+three-community graphs and motivated the choice $np=6\log n$ in the
+primary experiments. The pilot used different seeds and its results
+are archived separately. To quantify the failure rate, we ran an
+independent stress test with the radius initializer at $np=4\log n$,
+keeping the three-community proportions and $P/p$ fixed. We generated
+100 graphs at each of $n=1000,2000,4000,8000$.
+Table~\ref{tab:stress} includes every stress-test run.
 
 \begin{table}[htbp]
 \centering\small
-\caption{Three-community stress test at $np=4\log n$ with 100 graphs
-per size. A large error means $\Mis>0.10$.}\label{tab:stress}
+\caption{Three-community stress test with radius initialization and $np=4\log n$. A large error means $\Mis>0.10$.}\label{tab:stress}
 \begin{tabular}{rcccc}
 \toprule
 $n$ & Mean $\Mis$ & Risk ratio & 95\% interval & Large-error graphs\\
@@ -163,8 +234,5 @@ failure after the run. Other failures may have different causes. At $n=8000$
 the same weaker sequence has mean risk ratio 2.89 and no graph with
 more than 10\% error.
 
-All risk estimates include every graph in the corresponding run.
-The stable ratios in the primary experiment and the high error rate
-in the smaller stress-test graphs illustrate the distinction between
-an asymptotic guarantee and finite-sample performance. The primary
-summaries and plotting script are included with the manuscript.
+The stress test illustrates how severe initialization failures can
+be at small sizes even when the asymptotic risk bound applies.

@@ -1,11 +1,13 @@
 \section{Block fitting and misclassification control}
 \label{restore:fit}
 
-We first show that initialization and each subsequent update misclassify
-at most $C/p$ vertices. At this accuracy, fitting the block probabilities
-and using estimated neighbor labels together change a locally regular
-vertex's likelihood contrast by at most a constant. This reduces the
-risk analysis of all the refits to a single comparison at each vertex.
+The initial partition may depend on the entire graph. We first give
+two ways to obtain at most $C/p$ errors, then prove that the likelihood
+updates preserve this accuracy for any such starting partition.
+At this accuracy, fitting the block probabilities and using estimated
+neighbor labels together change a locally regular vertex's likelihood
+contrast by at most a constant. A single comparison at each vertex
+will therefore suffice for all the refits.
 
 Write $\Pi=UU^\top$ and $Q=\widetilde A/\tau=G^{-1/2}AG^{-1/2}$.
 Dividing by $\tau$ preserves the retained eigenspace. We work on the
@@ -25,7 +27,8 @@ We also have $G_i\ge\tau\asymp {np}$, $\sum_jP_{z_i z_j}\asymp {np}$,
 $\bar D\asymp {np}$, and $\tau\ge\max_i\sum_jP_{z_i z_j}$.
 \Cref{prop:sparse-floor} gives the first two lines. The risk proof
 controls the probability of failure of \eqref{restore:fit-block-event}.
-All estimates here are deterministic on this event. As in
+Apart from the random seeding step, all estimates in this appendix
+are deterministic on the aggregate event. As in
 \citet{zhouli}, we keep the dependence on misclassification explicit.
 Constants depend only on the structural and aggregate bounds and, for
 local estimates, on the fixed thresholds $L_D,L_U$.
@@ -83,13 +86,12 @@ The global bound follows from
 $\sum_i a_i\le(\sum_iG_i)^{1/2}\norm U_F$ and fixed $K$.
 \end{proof}
 
-\begin{lemma}[Radius-count initialization]
-\label{restore:fit-initializer}
-The initializer in \cref{restore:algorithm} satisfies
-\[
- \Mis(\widehat z,z)\le \frac{C}{np}
-\]
-on the aggregate event. The comparison uses one common label permutation.
+\begin{lemma}[Normalized spectral rows]\label{restore:fit-normalized}
+Let $x_i$ be row $i$ of $U$ normalized to unit length, using the
+fixed unit direction for zero rows. On the aggregate event,
+\begin{equation}\label{eq:fit-normalized}
+ \sum_i\norm{x_i-O_{z_i\cdot}}_2^2\le C/p.
+\end{equation}
 \end{lemma}
 
 \begin{proof}
@@ -105,15 +107,68 @@ The normalization inequality
  \le\frac{2\norm{u-v}_2}{\norm v_2}
 \]
 (with any fixed unit direction when $u=0$) and
-\eqref{restore:fit-basis} give the following bound for the normalized
-empirical rows $x_i$. Each high-degree row contributes at most four, so
+\eqref{restore:fit-basis} control the remaining rows.
+Each high-degree row contributes at most four, so
 \[
  \sum_i\norm{x_i-O_{z_i\cdot}}_2^2
  \le Cn\norm{U-V}_F^2+4|\{i:G_i>B_0np\}|\le C/p.
 \]
+\end{proof}
 
+\begin{lemma}[Repeated $k$-means++ conditional on the graph]
+\label{restore:fit-kpp}
+On the aggregate event, there is a fixed $C_{\rm init}$ such that
+the best of $m=m(A)\ge1$ independent runs on the normalized rows
+satisfies
+\[
+ \PP\!\left\{\Mis(\widehat z^{(0)},z)>
+      \frac{C_{\rm init}}{np}\,\middle|\,A\right\}\le 2^{-m}.
+\]
+Here the best run minimizes the sum of squared distances to the
+assigned centers, allowing the Lloyd steps of \cref{restore:algorithm}.
+\end{lemma}
+
+\begin{proof}
+Fix $A$. For centers $c_1,\ldots,c_K$, write
+$\Phi=\sum_i\min_a\norm{x_i-c_a}_2^2$ and let $\Phi_*$ be the
+minimum over all centers. Taking the rows of $O$ as centers gives
+$\Phi_*\le C/p$ by \eqref{eq:fit-normalized}.
+For one seeding, \citet{arthurv} give
+$\E[\Phi\mid A]\le 8(\log K+2)\Phi_*$. If all sampling weights
+vanish, the cost is already zero. By Markov's inequality each seeding
+has cost at most $16(\log K+2)\Phi_*$ with probability at least
+$1/2$, including the case $\Phi_*=0$ when the cost is zero almost
+surely. Conditional independence bounds the probability that all
+seedings miss this target by $2^{-m}$. Updating a nonempty center
+to its mean, leaving an empty center in place and reassigning to
+nearest centers cannot increase the cost. Thus outside this failure
+event the selected run has $\Phi\le C/p$.
+
+For its assigned labels $h_i$, the triangle inequality gives
+\[
+ \sum_i\norm{c_{h_i}-O_{z_i\cdot}}_2^2
+ \le 2\Phi+2\sum_i\norm{x_i-O_{z_i\cdot}}_2^2\le C/p.
+\]
+At most $C/p=o(n)$ vertices satisfy
+$\norm{c_{h_i}-O_{z_i\cdot}}_2\ge 1/2$.
+Each true community therefore has an assigned center within
+$1/2$ of its row of $O$. The $K$ balls are disjoint since the rows
+are $\sqrt2$ apart. With exactly $K$ centers, each ball contains
+one center, which defines a permutation. Only the exceptional vertices
+can be mislabeled under this permutation. The argument also rules out
+an empty fitted group in the selected run on this event.
+\end{proof}
+
+\begin{lemma}[Radius-count initialization]
+\label{restore:fit-initializer}
+On the aggregate event the radius rule in \cref{restore:algorithm}
+gives $\Mis(\widehat z^{(0)},z)\le C/(np)$.
+\end{lemma}
+
+\begin{proof}
 Call a row good if $\norm{x_i-O_{z_i\cdot}}_2\le1/32$.
-At most $m=\frac{C}{p}$ rows are bad, and $m<n/(3\beta K)$ for large $n$.
+By \eqref{eq:fit-normalized} the number $m$ of bad rows is at most
+$C/p<n/(3\beta K)$ for large $n$.
 Inductively, all good rows of a selected block have been removed and
 all good rows of unselected blocks remain. A radius-$1/8$ ball
 centered at a good row of an unselected block contains every good row
@@ -328,17 +383,18 @@ Bernoulli assignment,
  \Mis\!\left(\mathcal L(\widehat A^{\mathrm{c}},\widehat P,\widehat z),z\right)
        \le\frac{C}{np}.
 \]
-Starting from the prescribed initializer, all iterates satisfy a
-single bound $C/(np)$ under the same label matching.
-For this initialized sequence, at every target satisfying
+Fix $C_0>0$. From any initial partition with
+$\Mis(\widehat z^{(0)},z)\le C_0/(np)$, every iterate $t\ge1$
+obeys the one-update bound under the initial label matching.
+At every target satisfying
 \eqref{restore:fit-local-row}, an error at any updated iterate implies
 \begin{equation}\label{restore:fit-canonical-error}
  [\widehat A^{\mathrm{c}} w_{z_i\ell}]_i+
- \sum_{j\ne i}\log\frac{1-P_{z_i z_j}}{1-P_{\ell z_j}}\le C
+ \sum_{j\ne i}\log\frac{1-P_{z_i z_j}}{1-P_{\ell z_j}}\le C'
  \quad\text{for some }\ell\ne z_i.
 \end{equation}
-The threshold is the same for all such iterates and for any finite,
-possibly data-dependent stopping rule after at least one update.
+The threshold $C'$ may depend on $C_0$ and the local cutoffs but
+is uniform over all these starting partitions and update numbers.
 \end{lemma}
 
 \begin{proof}
@@ -408,16 +464,17 @@ least a fixed multiple of $np$ to the left side of
 this requirement. Including the exceptional sets gives the same
 bound on the number of errors in the input's label matching.
 
-Choose a common constant $C$ for \cref{restore:fit-initializer} and
-the one-update bound. Eventually $C/(np)<\min\{c,1/(2\beta K)\}$.
+The one-update constant $C$ is independent of $C_0$. Eventually
+$\max\{C_0,C\}/(np)<\min\{c,1/(2\beta K)\}$.
 With fewer than $n/(2\beta K)$ errors in the current numbering,
 each true community has more than half its vertices correctly
 labeled. Any permutation that moves a community therefore decreases
 the number of correct labels in that community. The initial matching
-thus remains optimal at the next update, and induction bounds every
-iterate by $C/(np)$ in the same numbering.
+thus remains optimal at the next update. Induction bounds every
+updated iterate by $C/(np)$ in this numbering. Every group has
+at least $n/(2\beta K)$ members, so each subsequent fit is defined.
 
-Along this sequence $np\Mis(\widehat z,z)$ is uniformly bounded.
+Along this sequence $np\Mis(\widehat z,z)\le\max\{C_0,C\}$.
 Equation~\eqref{restore:fit-ordinary-score} thus bounds the remainder
 by the same constant at every step. If any update assigns vertex $i$
 to $\ell\ne z_i$, the true class scores no higher than $\ell$, giving

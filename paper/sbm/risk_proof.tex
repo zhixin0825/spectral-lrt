@@ -51,9 +51,13 @@ Finally, $\sum_{j\ne i}r_j\varepsilon_j^2
 \end{proof}
 
 \begin{proof}[Proof of \cref{restore:sbm-theorem}]
-We first specify the events used in the deterministic score comparison.
-We then bound the probability of the resulting row event conditional
-on the deleted graph.
+Let
+\[
+ \mathcal I=\{\Mis(\widehat z^{(0)},z)\le C_0/(np)\}.
+\]
+We charge $\PP(\mathcal I^c)$ once. On $\mathcal I$, a deterministic
+score comparison will remove the initial labels from the error event
+before we condition on the deleted graph.
 
 \medskip\noindent\textbf{Aggregate events.}
 Let $\mathcal E$ require the bounds
@@ -120,12 +124,12 @@ large therefore gives
 \]
 
 \medskip\noindent\textbf{A common error event for all refits.}
-On $\mathcal E$, \cref{restore:fit-initializer,restore:fit-invariant}
-give the initializer and every subsequent iterate a common label
-matching and a misclassification bound $C/(np)$. Hence the score
-remainder $O(1+np\Mis)$ is bounded by the same constant at every
-update. Let $F_i$ be the event that at least one update misclassifies
-$i$ under this matching. On $\mathcal E\cap\mathcal E_i\cap\mathcal A_i$,
+On $\mathcal E\cap\mathcal I$, \cref{restore:fit-invariant} gives a
+common label matching and a bounded score remainder at every update.
+Let $F_i$ denote the event that at least one completed update
+misclassifies $i$ under the initial matching, with a fixed rule for
+matching ties.
+On $\mathcal I\cap\mathcal E\cap\mathcal E_i\cap\mathcal A_i$,
 \eqref{restore:fit-canonical-error} and \cref{restore:loo-corrected}
 imply that $F_i$ requires, for some $\ell\ne k$,
 \begin{equation}\label{eq:sbm-independent-score}
@@ -138,15 +142,19 @@ $T_{k\ell}$ retains the full nonedge term and $n_k-1$ trials in
 community $k$. The same inclusion covers every finite stopping rule
 after at least one update.
 
-Dropping the full-graph and local restrictions from the upper bound
-and conditioning only on $B$ gives
+Drop $\mathcal I$, $\mathcal E$ and $\mathcal A_i$ from the resulting
+upper bound and retain only the training event $\mathcal E_i$.
+Conditioning on $B$ now gives
 \[
- \PP(F_i\cap\mathcal E\cap\mathcal E_i\cap\mathcal A_i)
+ \PP(F_i\cap\mathcal I\cap\mathcal E\cap\mathcal E_i\cap\mathcal A_i)
  \le \sum_{\ell\ne k}\E\!\left[
    \ind{\mathcal E_i}\PP(S_{i\ell}\le C\mid B)\right].
 \]
 Conditional on $B$, $\varepsilon$ is fixed and $T_{k\ell}$ uses the
-same independent incident edges as the perturbation.
+same independent incident edges as the perturbation. We never condition
+on the initial labels, their matching or their accuracy. Thus the
+inequality integrates over any initialization randomness even when
+the starting partition uses the tested row.
 By \cref{lem:sbm-floor-cancellation}, \eqref{eq:tilt-error} holds
 on $\mathcal E_i$ for the mean and quadratic terms with
 $\varepsilon_0=0$. Truncating the remaining large coefficients as
@@ -162,18 +170,19 @@ For sufficiently large fixed $L_\varepsilon$,
 \cref{restore:tail-hit-corollary} bounds the second by $C_se^{-snp}$.
 
 \medskip\noindent\textbf{Averaging over vertices.}
-An error at the selected iterate is contained in $F_i$ under the
-common matching. Averaging the preceding bounds and adding the
-exception probabilities gives
+On $\mathcal I\cap\mathcal E$, the error proportion at any selected
+positive iterate is at most $n^{-1}\sum_i\ind{F_i}$. On its complement
+the loss is at most one. Averaging gives
 \begin{equation}\label{eq:sbm-final-payment}
  \begin{aligned}
  \E\Mis(\widehat z,z)
- &\lesssim\sum_{k=1}^K\frac{n_k}{n}
-                   \sum_{\ell\ne k}e^{-I_{k\ell}}+e^{-snp}\\
- &\quad+\PP(\mathcal E^c)+\frac1n\sum_i\PP(\mathcal E_i^c).
+ &\le \PP(\mathcal I^c)+\PP(\mathcal E^c)
+        +\frac1n\sum_i\PP(\mathcal E_i^c)\\
+ &\quad+C\sum_{k=1}^K\frac{n_k}{n}
+                   \sum_{\ell\ne k}e^{-I_{k\ell}}+C_s e^{-snp}.
  \end{aligned}
 \end{equation}
-The first term is comparable to $R_{\mathrm{oracle}}$ by
+The double sum is comparable to $R_{\mathrm{oracle}}$ by
 \eqref{eq:oracle-pairs}. Since each Bernoulli affinity factor is at
 least $1-p$ and eventually $p\le1/2$, there is a fixed $C_*>0$ with
 $I_{k\ell}\le C_*np+\tfrac12\log(np)$. Hence
@@ -188,4 +197,22 @@ $np\le A_0\log n$, the polynomial error also satisfies
 \]
 This proves \eqref{eq:target} throughout the stated range, with a
 constant independent of the number of refits.
+\end{proof}
+
+\begin{proof}[Proof of \cref{cor:kpp,cor:radius}]
+Use $\mathcal I$ and $\mathcal E$ from the preceding proof, where
+$\PP(\mathcal E^c)=o(R_{\mathrm{oracle}})$. For repeated $k$-means++,
+take $C_0=C_{\rm init}$ from \cref{restore:fit-kpp}. On $\mathcal E$,
+$\bar D\ge cnp$. The restart count $m(A)$ is fixed given $A$, so
+\[
+ \PP(\mathcal I^c)
+ \le \PP(\mathcal E^c)+\E[\ind{\mathcal E}2^{-m(A)}]
+ \le \PP(\mathcal E^c)+\exp\{-cC_{\mathrm{run}}(\log 2)np\}.
+\]
+Choose the fixed multiplier so $cC_{\mathrm{run}}\log 2>C_*+1$.
+The last term is then $o(R_{\mathrm{oracle}})$ by the preceding
+lower bound. For the radius rule, choose $C_0$ as in
+\cref{restore:fit-initializer}. In this case $\mathcal E\subseteq
+\mathcal I$ directly. Applying \cref{restore:sbm-theorem} in each
+case proves the two claims.
 \end{proof}

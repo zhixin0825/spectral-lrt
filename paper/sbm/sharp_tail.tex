@@ -1,10 +1,13 @@
-\section{A sharp Bernoulli likelihood transfer}\label{sec:sharp}
+\section{Stability of the Zhou--Li testing bound}\label{sec:sharp}
 
-We first establish a sharp Chernoff bound for a Bernoulli contrast
-and then allow its coefficients to depend on independent training
-data. The issue is to preserve the factor $(np)^{-1/2}$ in the
-testing error. For related sharp bounds in community detection,
-see \citet{zhouli}.
+The benchmark in \eqref{eq:sharp-oracle} is the Bernoulli testing
+scale of \citet[Theorem~2.1 and Lemma~1]{zhouli}. We include the
+one-sided argument to handle strict decisions, ties and bounded
+threshold shifts in a common notation. The step needed for spectral
+refinement is \eqref{eq:sharp-transfer}. It compares a perturbed
+linear statistic with the oracle using the \emph{same} tilt parameter.
+Section~\ref{sec:probability} verifies the required moment bounds
+for the spectral projection computed after deleting a vertex.
 
 \begin{lemma}[Stability of the sharp prefactor under perturbations]
 \label{lem:sharp}
